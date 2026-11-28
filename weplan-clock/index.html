@@ -74,11 +74,28 @@ section > h2{font-size:clamp(1.9rem,4.5vw,2.6rem);margin-bottom:28px;rotate:-1de
 footer{padding-block:20px 40px;border-top:2px dashed rgba(255,255,255,.3);display:flex;flex-wrap:wrap;gap:10px 24px;font-size:.95rem}
 footer a{font-weight:700}
 .mail{font-weight:700;user-select:all}
+/* Google Play waitlist */
+.notify{position:relative;background:var(--sheet);color:var(--ink);border-radius:3px;padding:30px 26px 24px;box-shadow:0 14px 22px -14px var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 36px;align-items:center}
+.notify::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:22px;translate:-50% 0;rotate:-2.5deg;background:var(--tape);clip-path:polygon(3% 0,97% 0,100% 22%,96% 48%,100% 74%,97% 100%,3% 100%,0 76%,4% 50%,0 24%)}
+.notify h2{font-size:clamp(1.6rem,4vw,2.1rem);rotate:-1deg}
+.notify p{color:var(--muted);margin-top:8px}
+.notify form{display:flex;flex-direction:column;gap:10px;min-width:0}
+.notify label{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted)}
+.notify input[type=email],.notify select{font:inherit;font-size:1rem;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:50px;width:100%;min-width:0}
+.notify .row{display:flex;gap:10px;flex-wrap:wrap}
+.notify .row > *{flex:1 1 200px}
+.notify button{font:inherit;font-weight:700;font-size:1.05rem;background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink);border-radius:12px;min-height:50px;padding:8px 20px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.notify button:disabled{opacity:.6;cursor:default}
+.notify .status{font-weight:700;min-height:1.5em;margin:0}
+.notify .status.ok{color:var(--good)}
+.notify .status.err{color:var(--accent)}
+.notify .fine{font-size:.85rem;margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 @media (max-width:820px){
   .hero{grid-template-columns:1fr;gap:28px;padding-block:20px 40px}
   .phone{width:min(78%,300px)}
-  .cards,.plans,.why{grid-template-columns:1fr}
+  .cards,.plans,.why,.notify{grid-template-columns:1fr}
   .card:nth-child(2){rotate:0deg}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -147,11 +164,58 @@ footer a{font-weight:700}
     </div>
   </section>
 
+  <section aria-labelledby="android">
+    <div class="notify">
+      <div>
+        <h2 id="android">On Android?</h2>
+        <p>WePlan Clock is coming to Google Play. Leave your email and we'll send one note when it's ready.</p>
+      </div>
+      <!-- Sends to hello@cultivateplaystudio.com through Web3Forms (web3forms.com). The access key is meant to be public. -->
+      <form id="notifyForm" novalidate>
+        <input type="hidden" name="access_key" value="WEB3FORMS_ACCESS_KEY">
+        <input type="hidden" name="subject" value="WePlan Clock: notify me on Google Play">
+        <input type="hidden" name="from_name" value="WePlan Clock website">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="row">
+          <div><label for="nEmail">Email</label><input type="email" id="nEmail" name="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <div><label for="nRole">I'm a (optional)</label>
+            <select id="nRole" name="role"><option value="">Choose one</option><option>Parent or caregiver</option><option>Therapist</option><option>Teacher</option><option>Other</option></select></div>
+        </div>
+        <button type="submit" id="nSend">Notify me on Google Play</button>
+        <p class="status" id="nStatus" role="status" aria-live="polite"></p>
+        <p class="fine">We'll only use your email to tell you about WePlan Clock on Google Play. See our <a href="privacy.html">privacy policy</a>.</p>
+      </form>
+    </div>
+  </section>
+
   <footer>
     <a href="support.html">Support</a>
     <a href="privacy.html">Privacy policy</a>
     <span>Questions? <span class="mail">hello@cultivateplaystudio.com</span></span>
   </footer>
 </div>
+<script>
+(() => {
+  const f = document.getElementById('notifyForm'), btn = document.getElementById('nSend'), st = document.getElementById('nStatus');
+  const say = (t, cls) => { st.textContent = t; st.className = 'status ' + (cls || ''); };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Please enter a full email address, like name@example.com.', 'err'); f.email.focus(); return; }
+    btn.disabled = true; say('Sending…');
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(f)))
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) { f.reset(); say("You're on the list. We'll email you when WePlan Clock is on Google Play.", 'ok'); }
+      else throw new Error(data.message || 'not sent');
+    } catch (err) {
+      say("That didn't go through. Please try again, or email hello@cultivateplaystudio.com.", 'err');
+    } finally { btn.disabled = false; }
+  });
+})();
+</script>
 </body>
 </html>
