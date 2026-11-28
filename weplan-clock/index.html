@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WePlan Clock</title>
-<meta name="description" content="WePlan Clock: visual schedules you build together with your child, shown on a real analog clock. Plan an hour, a day or a week, check in as you go, and copy session notes. Coming soon to the App Store.">
+<meta name="description" content="WePlan Clock: visual schedules you build together with your child, shown on a real analog clock. Plan an hour, a day or a week, check in as you go, and copy session notes. Available on the App Store for iPhone and iPad.">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#2E5AAE" media="(prefers-color-scheme: light)">
@@ -42,11 +42,9 @@ a{color:inherit}
 .lede{font-size:1.25rem;margin-top:22px;max-width:30ch}
 .sub{margin-top:12px;opacity:.9;max-width:44ch}
 .cta{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:28px}
-.store{display:inline-flex;align-items:center;gap:12px;background:#000;color:#fff;border:2px solid #000;border-radius:14px;padding:10px 22px;text-decoration:none;min-height:60px}
-.store svg{width:28px;height:28px;flex:none}
-.store small{display:block;font-size:.78rem;line-height:1.1;opacity:.85}
-.store b{display:block;font-size:1.35rem;line-height:1.1;font-family:var(--font-body)}
-.store.soon{cursor:default;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.store{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--ink);border-radius:14px;padding:12px 22px;min-height:56px;font-weight:700;font-size:1.15rem;text-decoration:none;box-shadow:0 4px 0 var(--ink);transition:translate .08s,box-shadow .08s}
+.store:hover{translate:0 -1px}
+.store:active{translate:0 3px;box-shadow:0 1px 0 var(--ink)}
 .ctanote{font-size:.95rem;opacity:.9}
 .phone{justify-self:center;width:min(100%,340px);rotate:2deg}
 .phone img{width:100%;height:auto;display:block;border-radius:28px;box-shadow:0 28px 40px -22px rgba(0,0,0,.55)}
@@ -96,10 +94,9 @@ footer a{font-weight:700}
       <p class="lede">Visual schedules we make together, on a real clock.</p>
       <p class="sub">Plan the hour with your child, watch every activity as a color wedge the minute hand sweeps through, and check in before moving on.</p>
       <div class="cta">
-        <!-- When the app is live, replace this with Apple's official "Download on the App Store" badge (Apple Marketing Tools), linked to https://apps.apple.com/app/id<Apple ID>. -->
-        <span class="store soon" role="img" aria-label="Coming soon to the App Store">
-          <span><small>Coming soon to the</small><b>App Store</b></span>
-        </span>
+        <!-- Studio-style link for now. To use Apple's official badge instead, put the "Download on the App Store" SVG from
+             Apple Marketing Tools in icons/ and replace this link's contents with <img src="icons/app-store-badge.svg" alt="Download on the App Store">. -->
+        <a class="store" href="https://apps.apple.com/app/id6839408356">Get WePlan Clock on the App Store <span aria-hidden="true">→</span></a>
         <span class="ctanote">For iPhone and iPad. Android to follow.</span>
       </div>
     </div>
