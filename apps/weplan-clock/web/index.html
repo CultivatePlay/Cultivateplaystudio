@@ -553,7 +553,7 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
     <p class="note" id="plusMsg" role="status"></p>
     <p class="preview-note" id="plusPreviewNote">Preview: this button turns on Plus in this browser so you can try it. In the app store version it will be the $2.99 purchase.</p>
     <div class="dlgfoot"><button class="btn" type="button" id="plusClose">Not now</button><button class="btn primary" type="button" id="plusBuy">Unlock Plus (preview)</button></div>
-    <p class="restorerow"><button class="linkbtn" type="button" id="plusRestore" hidden>Restore purchases</button></p>
+    <p class="restorerow"><button class="linkbtn" type="button" id="plusRestore" hidden>Already bought Plus? Restore purchases</button></p>
   </div>
 </dialog>
 
@@ -743,7 +743,9 @@ function planLen(p) {
 const unitOf = mode => mode === 'day' ? 15 : 1;
 const sum = items => items.reduce((a, i) => a + i.dur, 0);
 
-let plus = !!pref.get('plus', false);
+// In the apps, Plus is remembered only after Apple or Google confirms a payment ("plusPaid").
+// The website preview keeps its own switch ("plus").
+let plus = !!pref.get(isNative ? 'plusPaid' : 'plus', false);
 const startPref = pref.get('mode', 'session');
 let weekView = startPref === 'week' && plus;
 let mode = startPref === 'day' && plus ? 'day' : 'session';
@@ -1005,7 +1007,7 @@ function renderPlusDlg() {
   $('plusRestore').hidden = !isNative; $('plusPreviewNote').hidden = isNative;
 }
 function unlockPlus() {
-  plus = true; pref.set('plus', true);
+  plus = true; pref.set(isNative ? 'plusPaid' : 'plus', true);
   if ($('plusDlg').open) $('plusDlg').close();
   renderPlan(); renderSaved();
 }
@@ -1028,10 +1030,18 @@ const Store = {
     };
     if (window.CdvPurchase) start(); else document.addEventListener('deviceready', start, { once: true });
   },
+  // True only for a purchase Apple or Google has approved or completed. store.owned() is not used:
+  // it also counts the placeholder made while the payment sheet is still open, so cancelling unlocked Plus.
+  paid() {
+    const C = window.CdvPurchase; if (!C) return false;
+    const ok = [C.TransactionState.APPROVED, C.TransactionState.FINISHED];
+    return (C.store.localReceipts || []).some(r => (r.transactions || []).some(t =>
+      ok.includes(t.state) && !t.isPending && (t.products || []).some(p => p.id === PLUS_ID)));
+  },
   refresh() {
     const C = window.CdvPurchase; if (!C) return;
     Store.product = C.store.get(PLUS_ID) || null;
-    if (C.store.owned(PLUS_ID) && !plus) unlockPlus();
+    if (Store.paid() && !plus) unlockPlus();
     renderPlusDlg();
   },
   buy() {
