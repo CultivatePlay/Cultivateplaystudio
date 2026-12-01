@@ -553,7 +553,7 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
     <p class="note" id="plusMsg" role="status"></p>
     <p class="preview-note" id="plusPreviewNote">Preview: this button turns on Plus in this browser so you can try it. In the app store version it will be the $2.99 purchase.</p>
     <div class="dlgfoot"><button class="btn" type="button" id="plusClose">Not now</button><button class="btn primary" type="button" id="plusBuy">Unlock Plus (preview)</button></div>
-    <p class="restorerow"><button class="linkbtn" type="button" id="plusRestore" hidden>Restore purchases</button></p>
+    <p class="restorerow"><button class="linkbtn" type="button" id="plusRestore" hidden>Already bought Plus? Restore purchases</button></p>
   </div>
 </dialog>
 
@@ -640,6 +640,20 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
   </form>
 </dialog>
 
+<div id="errBar" role="alert" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:#FFF3C4;color:#3A3110;border:2px solid #3A3110;border-radius:12px;padding:10px 14px;font:14px/1.35 system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)"></div>
+<script>
+// If anything unexpected goes wrong, say so on screen (with details to send us) instead of leaving a blank app.
+(() => {
+  const show = (msg, where) => {
+    const bar = document.getElementById('errBar'); if (!bar) return;
+    bar.hidden = false;
+    bar.textContent = 'Something went wrong. Please send a screenshot of this to hello@cultivateplaystudio.com. Details: ' + msg + (where ? ' (' + where + ')' : '');
+  };
+  window.addEventListener('error', e => show(e.message, (e.lineno ? 'line ' + e.lineno : '')));
+  window.addEventListener('unhandledrejection', e => show((e.reason && (e.reason.message || e.reason)) + '', 'promise'));
+  window.__showError = show;
+})();
+</script>
 <script>
 (() => {
 'use strict';
@@ -743,7 +757,9 @@ function planLen(p) {
 const unitOf = mode => mode === 'day' ? 15 : 1;
 const sum = items => items.reduce((a, i) => a + i.dur, 0);
 
-let plus = !!pref.get('plus', false);
+// In the apps, Plus is remembered only after Apple or Google confirms a payment ("plusPaid").
+// The website preview keeps its own switch ("plus").
+let plus = !!pref.get(isNative ? 'plusPaid' : 'plus', false);
 const startPref = pref.get('mode', 'session');
 let weekView = startPref === 'week' && plus;
 let mode = startPref === 'day' && plus ? 'day' : 'session';
@@ -1005,7 +1021,7 @@ function renderPlusDlg() {
   $('plusRestore').hidden = !isNative; $('plusPreviewNote').hidden = isNative;
 }
 function unlockPlus() {
-  plus = true; pref.set('plus', true);
+  plus = true; pref.set(isNative ? 'plusPaid' : 'plus', true);
   if ($('plusDlg').open) $('plusDlg').close();
   renderPlan(); renderSaved();
 }
@@ -1014,7 +1030,11 @@ const Store = {
   product: null,
   init() {
     if (!isNative) return;
-    const start = () => {
+    const start = () => { try { Store.connect(); } catch (e) { console.error(e); } };
+    if (window.CdvPurchase) start(); else document.addEventListener('deviceready', start, { once: true });
+  },
+  connect() {
+    {
       const C = window.CdvPurchase; if (!C) return;
       const { store, ProductType, Platform } = C;
       const platform = Cap.getPlatform() === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
@@ -1024,15 +1044,24 @@ const Store = {
         .approved(t => t.verify())
         .verified(r => r.finish())
         .receiptUpdated(() => Store.refresh());
-      store.initialize([platform]).then(() => Store.refresh());
-    };
-    if (window.CdvPurchase) start(); else document.addEventListener('deviceready', start, { once: true });
+      store.initialize([platform]).then(() => Store.refresh()).catch(e => console.error(e));
+    }
+  },
+  // True only for a purchase Apple or Google has approved or completed. store.owned() is not used:
+  // it also counts the placeholder made while the payment sheet is still open, so cancelling unlocked Plus.
+  paid() {
+    const C = window.CdvPurchase; if (!C) return false;
+    const ok = [C.TransactionState.APPROVED, C.TransactionState.FINISHED];
+    return (C.store.localReceipts || []).some(r => (r.transactions || []).some(t =>
+      ok.includes(t.state) && !t.isPending && (t.products || []).some(p => p.id === PLUS_ID)));
   },
   refresh() {
-    const C = window.CdvPurchase; if (!C) return;
-    Store.product = C.store.get(PLUS_ID) || null;
-    if (C.store.owned(PLUS_ID) && !plus) unlockPlus();
-    renderPlusDlg();
+    try {
+      const C = window.CdvPurchase; if (!C) return;
+      Store.product = C.store.get(PLUS_ID) || null;
+      if (Store.paid() && !plus) unlockPlus();
+      renderPlusDlg();
+    } catch (e) { console.error(e); }
   },
   buy() {
     const C = window.CdvPurchase, offer = Store.product && Store.product.getOffer();
@@ -1903,7 +1932,8 @@ if (AppPlugin) AppPlugin.addListener('backButton', () => {
 });
 
 /* ---------- boot ---------- */
-Store.init();
+// The purchase system connects after the planner is on screen, so it can never hold up or blank the app.
+setTimeout(() => Store.init(), 0);
 renderPlan(); renderSaved();
 (async () => {
   const [r, profs, lr] = await Promise.all([get('run'), get('profiles'), get('lastRun')]);
