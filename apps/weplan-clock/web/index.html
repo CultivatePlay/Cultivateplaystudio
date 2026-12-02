@@ -4,7 +4,7 @@
 <!-- WePlan Clock app (iPhone, iPad, Android). Capacitor copies this folder into the native projects; see apps/weplan-clock/README.md.
      Opened in a browser it still runs, with a "preview" Plus switch, which is handy for testing and screenshots. -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>WePlan Clock</title>
 <meta name="description" content="WePlan Clock: co-create visual schedules with kids. Plan activities together with pictures, see each one as a color wedge on a real analog clock, and check in as you go.">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -39,7 +39,7 @@
   --sticky:#4F4520; --sticky-ink:#FFF3C4; --good:#5BD495; --good-bg:#173A29; --bad:#FF9C8F; --bad-bg:#4A1F1A;
   --shadow:rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--board);color:var(--board-ink);font:17px/1.4 var(--font-body)}
 h1,h2,h3{font-family:var(--font-display);font-weight:800;margin:0;line-height:1.08;text-wrap:balance}
 p{margin:0}
@@ -641,6 +641,17 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
 </dialog>
 
 <div id="errBar" role="alert" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:#FFF3C4;color:#3A3110;border:2px solid #3A3110;border-radius:12px;padding:10px 14px;font:14px/1.35 system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)"></div>
+<script>
+// iPad: rotating could leave the view zoomed in with no way back. Zoom is off in the app (the iPad's own
+// Zoom accessibility feature still works), and the view is reset after every rotation as a backstop.
+(() => {
+  const vp = document.querySelector('meta[name="viewport"]'); if (!vp) return;
+  const content = vp.getAttribute('content');
+  const reset = () => { vp.setAttribute('content', content + ',x=1'); requestAnimationFrame(() => vp.setAttribute('content', content)); };
+  addEventListener('orientationchange', () => setTimeout(reset, 300));
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(reset, 300));
+})();
+</script>
 <script>
 // If anything unexpected goes wrong, say so on screen (with details to send us) instead of leaving a blank app.
 (() => {
