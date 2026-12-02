@@ -1594,7 +1594,12 @@ function renderCards(st, now) {
 }
 const buzz = () => { const h = plug('Haptics'); if (h) h.impact({ style: 'MEDIUM' }).catch(() => {}); };
 // In the apps, scheduled notifications cover changes while the screen is off or the app is in the background.
+// In the apps, scheduled notifications cover changes while the screen is off or the app is in the background.
+// Updates run one at a time, and new alerts are scheduled before stale ones are removed, so there's never a
+// moment with nothing scheduled (the iPad can pause the app at any time).
 const Notes = {
+  _queue: Promise.resolve(),
+  _run(job) { Notes._queue = Notes._queue.then(job).catch(() => {}); return Notes._queue; },
   async ensure() {
     const ln = plug('LocalNotifications'); if (!ln) return false;
     try {
@@ -1603,26 +1608,34 @@ const Notes = {
       return p.display === 'granted'; // a boolean, never the plugin itself (plugin objects must not be awaited)
     } catch (e) { return false; }
   },
-  async cancel() {
+  async _prune(keep) {
     const ln = plug('LocalNotifications'); if (!ln) return;
-    try { const p = await ln.getPending(); if (p.notifications.length) await ln.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) }); } catch (e) {}
+    const p = await ln.getPending();
+    const stale = (p.notifications || []).filter(n => !keep.has(Number(n.id)));
+    if (stale.length) await ln.cancel({ notifications: stale.map(n => ({ id: n.id })) });
   },
-  async schedule() {
-    if (!plug('LocalNotifications') || !run) return;
-    await Notes.cancel();
-    if (!(await Notes.ensure()) || !run) return;
-    const ln = plug('LocalNotifications');
-    const now = Date.now(), end = run.startMs + run.sessionLen * 60000;
-    const its = withTimes(run.items, run.startMs).filter(i => !i.gap), list = [];
-    its.forEach((it, i) => {
-      if (it.e > now + 5000 && it.e < end - 1000) list.push({
-        id: 7000 + i, title: `Time's up for ${it.name || 'this activity'}`,
-        body: its[i + 1] ? `Check in together. Next up: ${its[i + 1].name || 'the next activity'}.` : 'Check in together.',
-        schedule: { at: new Date(it.e), allowWhileIdle: true }
+  cancel() { return Notes._run(() => Notes._prune(new Set())); },
+  schedule() {
+    return Notes._run(async () => {
+      const ln = plug('LocalNotifications'); if (!ln) return;
+      if (!run) return Notes._prune(new Set());
+      if (!(await Notes.ensure()) || !run) return;
+      // iPhone and iPad play WePlan Clock's own chime (chime.wav ships with the app); Android uses its default sound.
+      const sound = Cap.getPlatform() === 'ios' ? { sound: 'chime.wav' } : {};
+      const now = Date.now(), end = run.startMs + run.sessionLen * 60000;
+      const its = withTimes(run.items, run.startMs).filter(i => !i.gap), list = [];
+      its.forEach((it, i) => {
+        if (it.e > now + 5000 && it.e < end - 1000) list.push({
+          id: 7000 + i, title: `Time's up for ${it.name || 'this activity'}`,
+          body: its[i + 1] ? `Check in together. Next up: ${its[i + 1].name || 'the next activity'}.` : 'Check in together.',
+          schedule: { at: new Date(it.e), allowWhileIdle: true }, ...sound
+        });
       });
+      if (end > now + 5000) list.push({ id: 7999, title: 'All done!', body: 'Great work today.', schedule: { at: new Date(end), allowWhileIdle: true }, ...sound });
+      const keep = list.slice(0, 60);
+      if (keep.length) await ln.schedule({ notifications: keep }); // same ids replace the old ones
+      await Notes._prune(new Set(keep.map(n => n.id)));
     });
-    if (end > now + 5000) list.push({ id: 7999, title: 'All done!', body: 'Great work today.', schedule: { at: new Date(end), allowWhileIdle: true } });
-    try { if (list.length) await ln.schedule({ notifications: list.slice(0, 60) }); } catch (e) {}
   }
 };
 function transition(st) {
