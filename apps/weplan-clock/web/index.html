@@ -4,7 +4,7 @@
 <!-- WePlan Clock app (iPhone, iPad, Android). Capacitor copies this folder into the native projects; see apps/weplan-clock/README.md.
      Opened in a browser it still runs, with a "preview" Plus switch, which is handy for testing and screenshots. -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>WePlan Clock</title>
 <meta name="description" content="WePlan Clock: co-create visual schedules with kids. Plan activities together with pictures, see each one as a color wedge on a real analog clock, and check in as you go.">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -39,7 +39,7 @@
   --sticky:#4F4520; --sticky-ink:#FFF3C4; --good:#5BD495; --good-bg:#173A29; --bad:#FF9C8F; --bad-bg:#4A1F1A;
   --shadow:rgba(0,0,0,.5); color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--board);color:var(--board-ink);font:17px/1.4 var(--font-body)}
 h1,h2,h3{font-family:var(--font-display);font-weight:800;margin:0;line-height:1.08;text-wrap:balance}
 p{margin:0}
@@ -285,6 +285,50 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
   .now{grid-template-columns:1fr;text-align:center;justify-items:center}
   .about .hero,.about section{padding-inline:18px}
 }
+/* ---- iPad: the running screen fits the screen in both orientations, no scrolling (planning still scrolls) ---- */
+@media (min-width:700px) and (min-height:600px){
+  body.running{overflow:hidden}
+  body.running .wrap{height:calc(100dvh - max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)) - max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)));display:flex;flex-direction:column;padding-block:10px 12px}
+  body.running .top{flex:none;margin-bottom:10px}
+  body.running #runView{flex:1;min-height:0}
+  body.running .run{height:100%;min-height:0;gap:18px;align-items:stretch}
+  body.running .clockcol{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;min-width:0}
+  body.running .bigclock{flex:1;min-height:0;width:100%;margin:0;display:flex;align-items:center;justify-content:center}
+  body.running .bigclock .clock{width:auto;height:100%;max-width:100%;aspect-ratio:1}
+  body.running .digital{flex:none;font-size:1.3rem;margin-top:4px}
+  body.running .cards{min-height:0;gap:12px;justify-content:center}
+  body.running .now{padding:16px 16px 14px;gap:14px;border-left-width:12px}
+  body.running .now .pic{width:clamp(84px,12vh,140px)}
+  body.running .now .pic .emo{font-size:clamp(3rem,7vh,5rem)}
+  body.running .now h2{font-size:clamp(1.5rem,3.4vh,2.3rem)}
+  body.running .left{font-size:1.1rem;margin-top:4px}
+  body.running .bar{height:12px;margin-top:8px}
+  body.running .celebrate{padding:14px 10px}
+  body.running .celebrate .big{font-size:3rem}
+  body.running .next{padding:10px 14px}
+  body.running .next .pic{width:52px;height:52px}
+  body.running .next .pic .emo{font-size:2rem}
+  body.running .next b{font-size:1.2rem}
+  body.running .strip{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+  body.running .stripitem{flex:none;width:70px;font-size:.72rem}
+  body.running .stripitem .pic{width:44px;height:44px}
+  body.running .stripitem .pic .emo{font-size:1.7rem}
+  body.running .controls{gap:6px}
+  body.running .controls .btn{min-height:42px;padding:5px 12px;font-size:.95rem}
+  body.running .runbar{gap:0 14px;margin-top:0}
+  body.running .runbar .toggle{min-height:32px;font-size:.85rem}
+  body.running .runbar .toggle input{width:18px;height:18px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+  body.running .run{grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr)}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+  body.running .run{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  body.running .cards{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}
+  body.running .cards > *:not(#nowCard):not(#nextCard){grid-column:1/-1}
+  body.running .cards:has(#nextCard[hidden]) #nowCard{grid-column:1/-1}
+  body.running .next{flex-direction:column;align-items:flex-start;justify-content:center}
+}
 @media (prefers-reduced-motion:reduce){.btn,.bar i,.item{transition:none}.next.warn{animation:none;outline:4px solid var(--gold)}.flash.on{animation:none}}
 </style>
 </head>
@@ -398,7 +442,7 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
   <!-- ============ RUN ============ -->
   <section id="runView" hidden>
     <div class="run">
-      <div>
+      <div class="clockcol">
         <div class="bigclock"><svg class="clock" id="runClock" viewBox="-110 -110 220 220" role="img" aria-label="Schedule clock"></svg></div>
         <div class="digital" id="digital"></div>
       </div>
@@ -641,6 +685,17 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
 </dialog>
 
 <div id="errBar" role="alert" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:#FFF3C4;color:#3A3110;border:2px solid #3A3110;border-radius:12px;padding:10px 14px;font:14px/1.35 system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)"></div>
+<script>
+// iPad: rotating could leave the view zoomed in with no way back. Zoom is off in the app (the iPad's own
+// Zoom accessibility feature still works), and the view is reset after every rotation as a backstop.
+(() => {
+  const vp = document.querySelector('meta[name="viewport"]'); if (!vp) return;
+  const content = vp.getAttribute('content');
+  const reset = () => { vp.setAttribute('content', content + ',x=1'); requestAnimationFrame(() => vp.setAttribute('content', content)); };
+  addEventListener('orientationchange', () => setTimeout(reset, 300));
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(reset, 300));
+})();
+</script>
 <script>
 // If anything unexpected goes wrong, say so on screen (with details to send us) instead of leaving a blank app.
 (() => {
@@ -1583,7 +1638,12 @@ function renderCards(st, now) {
 }
 const buzz = () => { const h = plug('Haptics'); if (h) h.impact({ style: 'MEDIUM' }).catch(() => {}); };
 // In the apps, scheduled notifications cover changes while the screen is off or the app is in the background.
+// In the apps, scheduled notifications cover changes while the screen is off or the app is in the background.
+// Updates run one at a time, and new alerts are scheduled before stale ones are removed, so there's never a
+// moment with nothing scheduled (the iPad can pause the app at any time).
 const Notes = {
+  _queue: Promise.resolve(),
+  _run(job) { Notes._queue = Notes._queue.then(job).catch(() => {}); return Notes._queue; },
   async ensure() {
     const ln = plug('LocalNotifications'); if (!ln) return false;
     try {
@@ -1592,26 +1652,34 @@ const Notes = {
       return p.display === 'granted'; // a boolean, never the plugin itself (plugin objects must not be awaited)
     } catch (e) { return false; }
   },
-  async cancel() {
+  async _prune(keep) {
     const ln = plug('LocalNotifications'); if (!ln) return;
-    try { const p = await ln.getPending(); if (p.notifications.length) await ln.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) }); } catch (e) {}
+    const p = await ln.getPending();
+    const stale = (p.notifications || []).filter(n => !keep.has(Number(n.id)));
+    if (stale.length) await ln.cancel({ notifications: stale.map(n => ({ id: n.id })) });
   },
-  async schedule() {
-    if (!plug('LocalNotifications') || !run) return;
-    await Notes.cancel();
-    if (!(await Notes.ensure()) || !run) return;
-    const ln = plug('LocalNotifications');
-    const now = Date.now(), end = run.startMs + run.sessionLen * 60000;
-    const its = withTimes(run.items, run.startMs).filter(i => !i.gap), list = [];
-    its.forEach((it, i) => {
-      if (it.e > now + 5000 && it.e < end - 1000) list.push({
-        id: 7000 + i, title: `Time's up for ${it.name || 'this activity'}`,
-        body: its[i + 1] ? `Check in together. Next up: ${its[i + 1].name || 'the next activity'}.` : 'Check in together.',
-        schedule: { at: new Date(it.e), allowWhileIdle: true }
+  cancel() { return Notes._run(() => Notes._prune(new Set())); },
+  schedule() {
+    return Notes._run(async () => {
+      const ln = plug('LocalNotifications'); if (!ln) return;
+      if (!run) return Notes._prune(new Set());
+      if (!(await Notes.ensure()) || !run) return;
+      // iPhone and iPad: WePlan Clock's chime, and Time Sensitive so "Time's up" can get through Focus modes.
+      const sound = Cap.getPlatform() === 'ios' ? { sound: 'chime.wav', interruptionLevel: 'timeSensitive' } : {};
+      const now = Date.now(), end = run.startMs + run.sessionLen * 60000;
+      const its = withTimes(run.items, run.startMs).filter(i => !i.gap), list = [];
+      its.forEach((it, i) => {
+        if (it.e > now + 5000 && it.e < end - 1000) list.push({
+          id: 7000 + i, title: `Time's up for ${it.name || 'this activity'}`,
+          body: its[i + 1] ? `Check in together. Next up: ${its[i + 1].name || 'the next activity'}.` : 'Check in together.',
+          schedule: { at: new Date(it.e), allowWhileIdle: true }, ...sound
+        });
       });
+      if (end > now + 5000) list.push({ id: 7999, title: 'All done!', body: 'Great work today.', schedule: { at: new Date(end), allowWhileIdle: true }, ...sound });
+      const keep = list.slice(0, 60);
+      if (keep.length) await ln.schedule({ notifications: keep }); // same ids replace the old ones
+      await Notes._prune(new Set(keep.map(n => n.id)));
     });
-    if (end > now + 5000) list.push({ id: 7999, title: 'All done!', body: 'Great work today.', schedule: { at: new Date(end), allowWhileIdle: true } });
-    try { if (list.length) await ln.schedule({ notifications: list.slice(0, 60) }); } catch (e) {}
   }
 };
 function transition(st) {
@@ -1930,6 +1998,11 @@ if (AppPlugin) AppPlugin.addListener('backButton', () => {
   if (!$('aboutView').hidden) { showMain(); return; }
   AppPlugin.minimizeApp();
 });
+
+/* body.running tells the layout the clock screen is showing (iPad sizes fit it to the screen) */
+const syncRunning = () => document.body.classList.toggle('running', !$('runView').hidden);
+new MutationObserver(syncRunning).observe($('runView'), { attributes: true, attributeFilter: ['hidden'] });
+syncRunning();
 
 /* ---------- boot ---------- */
 // The purchase system connects after the planner is on screen, so it can never hold up or blank the app.

@@ -1,6 +1,6 @@
 {
   "name": "weplan-clock-app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "WePlan Clock for iPhone, iPad and Android. The app code lives in ../../weplan-clock; this project wraps it with Capacitor.",
   "scripts": {
