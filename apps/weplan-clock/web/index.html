@@ -989,7 +989,11 @@ ol.addEventListener('pointermove', e => {
     const r = s.getBoundingClientRect();
     if (y < r.top + r.height / 2) { before = s; break; }
   }
-  if (before !== drag.li.nextElementSibling && before !== drag.li) ol.insertBefore(drag.li, before);
+  // Move the other cards around the held one rather than moving the held card itself: moving the element
+  // under a finger interrupts the touch, and the next tap then gets ignored.
+  const kids = [...ol.children], from = kids.indexOf(drag.li), to = before ? kids.indexOf(before) : kids.length;
+  if (to > from + 1) { for (let i = from + 1; i < to; i++) ol.insertBefore(kids[i], drag.li); }
+  else if (to < from) { const after = drag.li.nextSibling; for (let i = to; i < from; i++) ol.insertBefore(kids[i], after); }
   if (y < 70) scrollBy(0, -14); else if (y > innerHeight - 70) scrollBy(0, 14);
 });
 function endDrag(e) {
@@ -997,8 +1001,14 @@ function endDrag(e) {
   const order = [...ol.children].map(x => x.dataset.id), id = drag.li.dataset.id;
   drag.li.classList.remove('dragging'); drag = null;
   plan.items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  saveDraft(); renderPlan();
-  ol.querySelector(`[data-id="${id}"] .grip`)?.focus({ preventScroll: true });
+  saveDraft();
+  // Redraw a moment later: redrawing right away removes the handle under the finger before the browser
+  // finishes the touch, and the next tap then gets ignored (seen with touch, not mouse).
+  setTimeout(() => {
+    if (drag) return;
+    renderPlan();
+    ol.querySelector(`[data-id="${id}"] .grip`)?.focus({ preventScroll: true });
+  }, 60);
 }
 ol.addEventListener('pointerup', endDrag);
 ol.addEventListener('pointercancel', endDrag);
