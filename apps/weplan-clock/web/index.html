@@ -1620,8 +1620,8 @@ const Notes = {
       const ln = plug('LocalNotifications'); if (!ln) return;
       if (!run) return Notes._prune(new Set());
       if (!(await Notes.ensure()) || !run) return;
-      // iPhone and iPad play WePlan Clock's own chime (chime.wav ships with the app); Android uses its default sound.
-      const sound = Cap.getPlatform() === 'ios' ? { sound: 'chime.wav' } : {};
+      // iPhone and iPad: WePlan Clock's chime, and Time Sensitive so "Time's up" can get through Focus modes.
+      const sound = Cap.getPlatform() === 'ios' ? { sound: 'chime.wav', interruptionLevel: 'timeSensitive' } : {};
       const now = Date.now(), end = run.startMs + run.sessionLen * 60000;
       const its = withTimes(run.items, run.startMs).filter(i => !i.gap), list = [];
       its.forEach((it, i) => {
