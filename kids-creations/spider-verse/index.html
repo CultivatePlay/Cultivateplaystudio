@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dr. Alyssa's Spider Verse</title>
-<meta name="description" content="A spooky shifting game from Kids' Creations at Cultivate Play Studio. Pick a shifting method, pass its mini-games, and survive 365 nights (maybe more) in the Spider Verse.">
+<meta name="description" content="A spooky survival shifting game from Kids' Creations at Cultivate Play Studio. Pick one of eight shifting methods, pass its mini-games, survive 365 nights with only 5 lives, and beat the Ghost Spider on the last night.">
 <meta name="theme-color" content="#1a0507">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>body{margin:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
@@ -129,6 +129,28 @@ summary{cursor:pointer;font-weight:700}
 .toast b{color:var(--gold)}
 .toast.in{animation:toastIn .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes toastIn{from{transform:translateX(-50%) translateY(-30px) scale(.8);opacity:0}}
+.survive{margin:0;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.survive .gold{color:var(--gold)}
+.lifebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lbl2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.hearts{display:flex;gap:3px;flex-wrap:wrap}
+.hearts svg{width:24px;height:24px;display:block}
+.toast.bad{border-color:var(--blood)}.toast.bad b{color:var(--blood)}
+.toast.good{border-color:var(--gold)}
+.toast svg{width:26px;height:26px}
+.howlbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.howto{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.howto li{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:baseline;font-size:15px}
+.howto b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;text-align:center;border-radius:99px;padding:3px 0}
+.howto .do{background:#173a20;color:var(--marker)}.howto .no{background:#3a1416;color:#ff8a7a}.howto .win{background:#3a3010;color:var(--gold)}
+#game.dreaming .stage{border-color:#c9a8ff;animation:dreamglow 2.6s ease-in-out infinite alternate}
+#game.dreaming .story{border-color:#c9a8ff;box-shadow:0 0 22px rgba(201,168,255,.45)}
+#game.dreaming .story .where{color:#e9c8ff}
+#game.dreaming.spooky .stage{border-color:#7fdc6a;animation-name:dreamglowS}
+#game.dreaming.spooky .story{border-color:#7fdc6a;box-shadow:0 0 22px rgba(127,220,106,.4)}
+#game.dreaming.spooky .story .where{color:#b8ff9e}
+@keyframes dreamglow{from{box-shadow:0 0 14px 2px rgba(201,168,255,.45)}to{box-shadow:0 0 30px 8px rgba(255,154,214,.75)}}
+@keyframes dreamglowS{from{box-shadow:0 0 14px 2px rgba(127,220,106,.35)}to{box-shadow:0 0 30px 8px rgba(127,220,106,.7)}}
 .backlink{position:absolute;z-index:6;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));color:var(--dim);font-size:13px;text-decoration:none}
 .backlink:hover{color:var(--ink)}
 .lv{margin-left:auto;color:var(--fear);font-weight:700;font-size:13px}
@@ -192,7 +214,7 @@ summary{cursor:pointer;font-weight:700}
 .flicker{animation:flick 2.2s infinite}
 
 @media (max-width:460px){.hud{grid-template-columns:repeat(2,1fr)}.choices{grid-template-columns:1fr}.evbtn{grid-template-columns:118px 1fr}.evbtn b{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.flick,.tw,.blink,.lurk,.stink,.buzz,.sway,.lunge,.shamble,.creep,.jump,.bob,.shake,.float,.breathe,.walk .la,.walk .lb,.wobble,.conf,.speed,.glow,.flicker,.flash.go,.dark p,.toast.in,.beat80,.beatfast{animation:none!important}.lurk{opacity:1}}
+@media (prefers-reduced-motion:reduce){.flick,.tw,.blink,.lurk,.stink,.buzz,.sway,.lunge,.shamble,.creep,.jump,.bob,.shake,.float,.breathe,.walk .la,.walk .lb,.wobble,.conf,.speed,.glow,.flicker,.flash.go,.dark p,.toast.in,.beat80,.beatfast,#game.dreaming .stage{animation:none!important}.lurk{opacity:1}}
 </style>
 
 <div class="flash" id="flash"></div>
@@ -220,6 +242,7 @@ summary{cursor:pointer;font-weight:700}
       </ol>
       <p style="margin:12px 0 0;color:var(--dim);font-size:14px">You will stay 1 year, and you will return to 1 second after you shifted. <b style="color:var(--gold)">But every mini-game you fail keeps you 3 more nights.</b></p>
     </div>
+    <p class="survive"><b>It's a survival game.</b> You have 5 lives. You lose one if you starve, get too scared, or fail a mini-game during something scary. Lose them all, and you have to start over. Rumor says a <b class="gold">golden fly</b> sometimes hides in the fridge. Catch it for an extra life. And on your very last night, a <b class="gold">Ghost Spider</b> is waiting.</p>
     <p class="warn">Once you shift, there is no going back early. 365 nights. Maybe more. No sunrise.</p>
     <button class="big" id="continueBtn" hidden>Continue</button>
     <div class="card methods" id="methods">
@@ -230,6 +253,8 @@ summary{cursor:pointer;font-weight:700}
       <button class="method" data-m="heartbeat"><span class="ci"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25 C2 16 1 7 7 4.5 C10.5 3 13 5 14 7.5 C15 5 17.5 3 21 4.5 C27 7 26 16 14 25Z" fill="currentColor"/></svg></span><span class="tx"><b>Heartbeat method</b><small>Relax, focus on the heartbeat of your spider-person self, picture a door and walk through it, then fall asleep and wake up in the Spider Verse.</small></span></button>
       <button class="method" data-m="sunni"><span class="ci"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 14q12-12 24 0q-12 12-24 0z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="14" r="4" fill="currentColor"/></svg></span><span class="tx"><b>Sunni method</b><small>Lie down comfy, feel the Spider Verse with all 5 senses while you say your affirmations, keep going until the room changes, then fall asleep.</small></span></button>
       <button class="method" data-m="eleven"><span class="ci"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 14 3z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 22h8M11 25h6M4 4l20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="tx"><b>Eleven method</b><small>Lights off for total darkness, lie down comfy, picture your body merging with your spider body, and keep going until you're there.</small></span></button>
+      <button class="method" data-m="intention"><span class="ci"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="14" cy="14" r="1.8" fill="currentColor"/></svg></span><span class="tx"><b>Intention method</b><small>Set an intention to wake up in the Spider Verse before you sleep, and keep thoughts of your old life away.</small></span></button>
+      <button class="method" data-m="pretend"><span class="ci"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 6 Q14 3 23 6 Q24 18 14 24 Q4 18 5 6Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 11 h3 M16 11 h3 M10 17 q4 3 8 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span class="tx"><b>Pretend method</b><small>Act like you're already in the Spider Verse, picture it clearly, then fall asleep there.</small></span></button>
     </div>
     <div class="card confirm" id="confirm" hidden>
       <p class="mhead" id="mName"></p>
@@ -249,6 +274,7 @@ summary{cursor:pointer;font-weight:700}
       <div><b id="dHeads">0</b><span>Heads bonked</span></div>
       <div><b id="dFriends">0</b><span>Spider pals</span></div>
     </div>
+    <div class="lifebar"><span class="lbl2">Lives</span><span id="hearts" class="hearts"></span></div>
     <div class="meters">
       <div><div class="mlab"><span>Tummy</span><span id="hungerTxt"></span></div><div class="bar"><i id="hungerBar"></i></div></div>
       <div><div class="mlab"><span>Stink</span><span id="stinkTxt"></span></div><div class="bar"><i id="stinkBar"></i></div></div>
@@ -282,6 +308,14 @@ summary{cursor:pointer;font-weight:700}
     <div class="card story"><p class="where" id="shWhere"></p><p id="shText"></p><div class="choices" id="shBtns"></div></div>
   </section>
 
+  <!-- GAME OVER -->
+  <section id="over" hidden style="display:flex;flex-direction:column;gap:14px">
+    <h1 style="color:var(--blood)">You didn't survive.</h1>
+    <div class="stage" id="overStage"></div>
+    <div class="card"><p id="overText" style="margin:0"></p><p id="overBest" style="margin:10px 0 0;color:var(--gold);font-weight:700"></p></div>
+    <button class="big" id="overBtn">Start over</button>
+  </section>
+
   <!-- RETURN -->
   <section id="done" hidden style="display:flex;flex-direction:column;gap:14px">
     <h1>You're back.</h1>
@@ -310,8 +344,8 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const G="#3fbf5a";
 const KEY="spiderverse-save-v3";
 let S;
-function reset(){S={day:1,hunger:70,stink:60,fear:90,flies:3,heads:0,pals:[],items:{},done:{},visits:{},home:0,arrived:0,
-  method:null,houseName:"",thiefName:"",shadowName:"",extra:0,king:0,kingDay:0,ravenName:"",mothName:"",zed:0,zedDay:0,zedWord:"",egg:0,eggDay:0,snakeNames:"",gerald:0,geraldDay:0,pip:0,knock:0,knockDay:0,
+function reset(){S={day:1,hunger:70,stink:60,fear:80,lives:5,dead:0,flies:3,heads:0,pals:[],items:{},done:{},visits:{},home:0,arrived:0,
+  method:null,dreamt:0,dreamsSeen:[],bossTries:0,bossBeaten:0,houseName:"",thiefName:"",shadowName:"",intentName:"",copyName:"",extra:0,king:0,kingDay:0,ravenName:"",mothName:"",zed:0,zedDay:0,zedWord:"",egg:0,eggDay:0,snakeNames:"",gerald:0,geraldDay:0,pip:0,knock:0,knockDay:0,
   weather:"calm",tonight:[],log:[],pinkNight:false,shiftedAt:Date.now()}}
 reset();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -548,6 +582,8 @@ function companions(){
   if(S.houseName)o+=hauntedHouse(334,192,.42,{glow:1});
   if(S.thiefName)o+=senseThief(252,150,.55);
   if(S.shadowName)o+=shadowSp(284,172,{scale:.7});
+  if(S.intentName)o+=glimmer(166,56,.6);
+  if(S.copyName)o+=copycat(296,172,{scale:.6,flip:true});
   return o;
 }
 function weatherFx(){
@@ -596,10 +632,12 @@ function hud(lv=true){const L=LV();return `<g pointer-events="none"><rect x="8" 
   ${lv?`<rect x="242" y="8" width="110" height="26" rx="10" fill="#a77bff"/><text class="bt" x="297" y="26" text-anchor="middle" font-size="12" fill="#1a0507">Lv ${L} · ${LVN[L]}</text>`:""}</g><text id="fb" class="bt" x="180" y="208" text-anchor="middle" font-size="15" fill="#ffd23f" pointer-events="none"></text>`}
 function fb(t){const e=$("fb");if(e)e.textContent=t}
 
-function flyGame(bg,n,secs,then){
+function flyGame(bg,n,secs,then,o={}){
   const L=LV(),spd=[0,.45,.65,.85,1.05,1.3][L],hr=[0,28,23,19,17,15][L],mx=3.6*spd;
   const fl=Array.from({length:n},()=>({x:rnd(30,330),y:rnd(50,170),vx:(Math.random()-.5)*3.4*spd,vy:(Math.random()-.5)*3.4*spd,alive:true}));
-  $("stage").innerHTML=stage(bg+fl.map((f,i)=>`<g data-hit="${i}" id="f${i}" transform="translate(${f.x} ${f.y})" style="cursor:pointer"><circle r="${hr}" fill="#000" fill-opacity="0"/><ellipse cx="-3" cy="-4" rx="4.5" ry="2.8" fill="#e6f4ff" opacity=".9"/><ellipse cx="3" cy="-4" rx="4.5" ry="2.8" fill="#e6f4ff" opacity=".9"/><circle r="4" fill="#111"/></g>`).join("")+hud(),"Catch the flies mini-game",true,{fear:0});
+  const golden=o.golden&&Math.random()<.2;let gotGold=false;
+  if(golden)fl.push({x:rnd(60,300),y:rnd(60,150),vx:(Math.random()<.5?-1:1)*3.2*spd,vy:(Math.random()<.5?-1:1)*2.6*spd,alive:true,gold:true});
+  $("stage").innerHTML=stage(bg+fl.map((f,i)=>f.gold?`<g data-hit="${i}" id="f${i}" transform="translate(${f.x} ${f.y})" style="cursor:pointer"><g opacity=".35"><circle class="glow" r="16" fill="#ffd23f"/></g><circle r="${hr}" fill="#000" fill-opacity="0"/><ellipse cx="-3" cy="-4" rx="4.5" ry="2.8" fill="#fff8c4"/><ellipse cx="3" cy="-4" rx="4.5" ry="2.8" fill="#fff8c4"/><circle r="4.5" fill="#ffd23f" stroke="#a57a10"/><path class="tw" d="M8 -10 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 l3 -1.5z" fill="#fff"/></g>`:`<g data-hit="${i}" id="f${i}" transform="translate(${f.x} ${f.y})" style="cursor:pointer"><circle r="${hr}" fill="#000" fill-opacity="0"/><ellipse cx="-3" cy="-4" rx="4.5" ry="2.8" fill="#e6f4ff" opacity=".9"/><ellipse cx="3" cy="-4" rx="4.5" ry="2.8" fill="#e6f4ff" opacity=".9"/><circle r="4" fill="#111"/></g>`).join("")+hud(),"Catch the flies mini-game",true,{fear:0});
   let caught=0,left=secs,raf,live=true;
   const upd=()=>{const t=$("mt");if(t)t.textContent=`Tap the flies! ${caught} caught · ${left}s`};
   const tick=()=>{fl.forEach((f,i)=>{if(!f.alive)return;f.x+=f.vx;f.y+=f.vy;
@@ -607,11 +645,11 @@ function flyGame(bg,n,secs,then){
     if(Math.random()<.03){f.vx=Math.max(-mx,Math.min(mx,f.vx+(Math.random()-.5)*2*spd));f.vy=Math.max(-mx,Math.min(mx,f.vy+(Math.random()-.5)*2*spd))}
     const el=$("f"+i);if(el)el.setAttribute("transform",`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`)});
     if(live)raf=requestAnimationFrame(tick)};
-  upd();tick();
+  upd();tick();if(golden)fb("something GOLDEN is buzzing in there!");
   const iv=setInterval(()=>{left--;upd();if(left<=0)done()},1000);
   function halt(){live=false;cancelAnimationFrame(raf);clearInterval(iv)}
-  function done(){halt();MINI=null;setTimeout(()=>then(caught),350)}
-  MINI={hit(i,el){const f=fl[i];if(!f||!f.alive)return;f.alive=false;caught++;el.remove();fb(pick(["got one!","crunch","+1","yum"]));upd();if(caught===n)done()},stop:halt};
+  function done(){halt();MINI=null;setTimeout(()=>then(caught,gotGold),350)}
+  MINI={hit(i,el){const f=fl[i];if(!f||!f.alive)return;f.alive=false;el.remove();if(f.gold){gotGold=true;fb("GOLDEN FLY!!");gainLife("You caught the GOLDEN FLY!");return}caught++;fb(pick(["got one!","crunch","+1","yum"]));upd();if(caught===n)done()},stop:halt};
 }
 
 function snakeGame(rounds,then){
@@ -1117,7 +1155,7 @@ let SCRIPT=null;
 const chapterFor=d=>S.method&&STORY[S.method]&&STORY[S.method][d]&&!S.done["ch"+d]?STORY[S.method][d]:null;
 function runChapter(d){SCRIPT=Object.assign({day:d},STORY[S.method][d]);showB(SCRIPT.start)}
 function showB(id,say){
-  stopMini();const b=SCRIPT.beats[id];if(b.enter)b.enter();
+  stopMini();const b=SCRIPT.beats[id];if(b.enter)b.enter();CUR_DANGER=!!b.scary&&!b.safe;
   render();$("sDay").textContent=`Night ${S.day} · ${SCRIPT.title}`;
   if(b.scary)sting();
   $("stage").innerHTML=b.scene();$("sWhere").textContent=b.where;
@@ -1137,7 +1175,7 @@ function endChapter(say){
   const r=c.end(say);
   $("stage").innerHTML=r.scene;$("sWhere").textContent=r.where;$("sText").textContent=r.text.trim();
   S.log.push({d:S.day,t:r.log});
-  render();$("sDay").textContent=`Night ${S.day} · ${c.title}`;save();showSleep();
+  render();$("sDay").textContent=`Night ${S.day} · ${c.title}`;save();checkBody();showSleep();
 }
 
 /* ---------- staying longer: every failed mini-game keeps you 3 more nights ---------- */
@@ -1145,9 +1183,10 @@ const FAIL_NIGHTS=3;
 const total=()=>365+(S.extra||0);
 const atOf=e=>e.id==="goodbye"?total()-1:e.at;
 let toastT=null;
-function stayLonger(){
+function stayLonger(danger){
   S.extra=(S.extra||0)+FAIL_NIGHTS;
   S.log.push({d:S.day,t:`Failed a mini-game. +${FAIL_NIGHTS} nights in the Spider Verse.`});
+  if(danger){loseLife(`It got you! (+${FAIL_NIGHTS} nights, too.)`);return}
   const t=$("toast");
   t.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 22 L3 8 L9 14 L14 5 L19 14 L25 8 L25 22Z" fill="currentColor"/></svg><span>${S.king?"The Spider King saw that.":"You failed!"} <b>+${FAIL_NIGHTS} nights</b> in the Spider Verse.</span>`;
   t.hidden=false;t.classList.remove("in");void t.offsetWidth;t.classList.add("in");
@@ -1155,8 +1194,8 @@ function stayLonger(){
   sting();render();
 }
 // wrap a mini-game so a failed result adds nights; ti = index of its callback argument
-function failable(fn,ti,isFail){return function(...a){const then=a[ti];a[ti]=(...r)=>{if(!SHIFTING&&isFail(r,a))stayLonger();then(...r)};return fn.apply(this,a)}}
-flyGame=failable(flyGame,3,(r,a)=>r[0]<Math.ceil(a[1]/3));
+function failable(fn,ti,isFail){return function(...a){const then=a[ti];a[ti]=(...r)=>{if(!SHIFTING&&isFail(r,a))stayLonger(CUR_DANGER);then(...r)};return fn.apply(this,a)}}
+flyGame=failable(flyGame,3,(r,a)=>r[0]<Math.ceil(a[1]/3)&&!r[1]);
 snakeGame=failable(snakeGame,1,(r,a)=>r[0]<Math.ceil(a[0]/2));
 webGame=failable(webGame,2,r=>r[0]<r[1]);
 chaseGame=failable(chaseGame,2,r=>!r[0]);
@@ -1170,6 +1209,15 @@ rhythmGame=failable(rhythmGame,2,r=>!r[0].ok);
 sensesGame=failable(sensesGame,1,r=>!r[0].ok);
 mergeGame=failable(mergeGame,0,r=>!r[0].ok);
 threadGame=failable(threadGame,0,r=>!r[0].ok);
+orbGame=failable(orbGame,0,r=>!r[0].ok);
+guardGame=failable(guardGame,0,r=>!r[0].ok);
+quizGame=failable(quizGame,1,r=>!r[0].ok);
+buildGame=failable(buildGame,0,r=>!r[0].ok);
+hangGame=failable(hangGame,0,r=>!r[0].ok);
+memoryGame=failable(memoryGame,0,r=>!r[0].ok);
+wrapGame=failable(wrapGame,0,r=>!r[0].ok);
+stackGame=failable(stackGame,0,r=>!r[0].ok);
+stirGame=failable(stirGame,0,r=>!r[0].ok);
 
 /* ---------- the Spider King ---------- */
 const herald=(x,y)=>sp(x,y,{scale:.5,color:"#6bc4ff",skin:"#f0c9a8",hair:"#7a4a2a",flip:true})+`<path d="M${x-6} ${y-13} l-16 -6 v12z" fill="#ffd23f" stroke="#a57a10"/><path d="M${x-4} ${y-26} q8 -10 16 -4" stroke="#ff6bb5" stroke-width="3" fill="none"/>`;
@@ -1204,6 +1252,29 @@ function danceGame(maxLen,then){
     step++;if(step===seq.length){if(seq.length>=maxLen){fb("PERFECT!");return done(true)}seq.push(rnd(0,3));phase="show";fb(pick(["nice!","the King frowns...","again!"]));upd();to=setTimeout(playback,700)}},stop:halt};
 }
 
+/* ---------- survival: you have 5 lives. Lose them all and you start over. ---------- */
+const START_LIVES=5,MAX_LIVES=8,BEST_KEY="spiderverse-best";
+let CUR_DANGER=false; // true during a scary event: failing its mini-game costs a life
+const heartSvg=on=>`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25 C2 16 1 7 7 4.5 C10.5 3 13 5 14 7.5 C15 5 17.5 3 21 4.5 C27 7 26 16 14 25Z" fill="${on?"#e2483d":"none"}" stroke="${on?"#ff8a7a":"#7d5a55"}" stroke-width="2"/></svg>`;
+function showToast(html,cls){const t=$("toast");t.className="toast"+(cls?" "+cls:"");t.innerHTML=html;t.hidden=false;t.classList.remove("in");void t.offsetWidth;t.classList.add("in");clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},4500)}
+// returns true when that was the last life
+function loseLife(why){if(S.dead||SHIFTING)return false;S.lives=(S.lives??START_LIVES)-1;
+  S.log.push({d:S.day,t:`Lost a life: ${why} ${Math.max(0,S.lives)} left.`});flash();sting();render();
+  if(S.lives<=0){S.dead=1;clearSave();$("choices").innerHTML="";showToast(`${heartSvg(0)}<span>${why} <b>No lives left.</b></span>`,"bad");setTimeout(gameOver,2400);return true}
+  showToast(`${heartSvg(0)}<span>${why} <b>You lost a life.</b> ${S.lives} left.</span>`,"bad");save();return false}
+function gainLife(why){const before=S.lives??START_LIVES;S.lives=Math.min(MAX_LIVES,before+1);S.log.push({d:S.day,t:`${why} ${S.lives>before?"+1 life":"Lives are full"} (${S.lives}).`});render();
+  showToast(`${heartSvg(1)}<span>${why} <b>${S.lives>before?"+1 life!":"Lives are full!"}</b> ${S.lives} lives.</span>`,"good")}
+// starving or getting too scared costs a life
+function checkBody(){if(S.dead||SHIFTING)return false;
+  if(S.hunger<=0){S.hunger=35;return loseLife("You starved.")}
+  if(S.fear>=100){S.fear=70;return loseLife("You got so scared you fainted.")}
+  return false}
+function gameOver(){stopMini();stopBed();$("toast").hidden=true;$("game").hidden=true;$("over").hidden=false;window.scrollTo(0,0);
+  let best=0;try{best=+localStorage.getItem(BEST_KEY)||0}catch(e){}if(S.day>best){best=S.day;try{localStorage.setItem(BEST_KEY,String(best))}catch(e){}}
+  $("overStage").innerHTML=stage(`<rect width="360" height="220" fill="#000" opacity=".45"/>`+home()+sp(180,172,{mood:"sleep"})+`<text class="bt breathe" x="180" y="78" text-anchor="middle" font-size="26" fill="#e2483d">GAME OVER</text>`,"Game over: you ran out of lives",true,{fear:40});
+  $("overText").textContent=`You made it to night ${S.day} of ${total()}. Your legs give out, everything goes dark... and you wake up in your own bed. The Spider Verse is gone. To go back, you have to start over: pick a shifting method and try to survive all the way to the end.`;
+  $("overBest").textContent=`Your best: night ${best}`}
+
 /* ---------- events ---------- */
 // kind: pin (urgent), cal (special night), arc (story), pool (everyday). scary:true plays a sting and shows a Scary tag.
 const out=(text,scene,log)=>({text,scene,log});
@@ -1211,9 +1282,11 @@ const EV=[
  {id:"starving",kind:"pin",title:"Too hungry!",where:"Your stomach",cond:()=>S.hunger<=15,
   intro:()=>"Your stomach is growling so loud a zombie looked over. You need flies. Now.",
   scene:()=>homeScene(bubble(118,82,"so... hungry...",116),{mood:"scared"}),
-  ch:[{label:"Race to the fridge",game:1,go:()=>({how:"Tap the flies before they get away!",mini:cb=>flyGame(fridge(1),10,10,n=>{S.flies+=n;hungry(n*7+12);
-    cb(out(n?`You catch ${n} flies and eat most of them on the spot. Your legs stop shaking.`:"You catch zero flies. A spider-person feels bad for you and shares a fly sandwich. Saved.",
-      stage(fridge(1)+sp(110,168,{mood:"happy",grab:true})+bubble(40,70,"saved!"),"You eating"),`caught ${n} flies`))})})}]},
+  ch:[{label:"Race to the fridge",game:1,go:()=>({how:"Tap the flies before they get away!",mini:cb=>flyGame(fridge(1),10,10,(n,g)=>{S.flies+=n;hungry(n*7+12);
+    cb(out((n?`You catch ${n} flies and eat most of them on the spot. Your legs stop shaking.`:"You catch zero flies. A spider-person feels bad for you and shares a fly sandwich. Saved.")+(g?" And you caught the GOLDEN FLY! +1 life.":""),
+      stage(fridge(1)+sp(110,168,{mood:"happy",grab:true})+bubble(40,70,"saved!"),"You eating"),`caught ${n} flies`))},{golden:1})})},
+      {label:"Wrap flies in your web",game:1,go:()=>({how:"Tap each fly once it's stuck in your web!",mini:cb=>wrapGame(r=>{S.flies+=r.got;hungry(r.got*7+12);
+    cb(out(r.got?`You wrap ${r.got} flies and eat them right away. Your legs stop shaking.`:"Every fly wiggles free. A spider-person feels bad for you and shares a fly sandwich. Saved.",homeScene(bubble(110,82,"saved!",60),{mood:"happy"}),`wrapped ${r.got} flies`))})})}]},
  {id:"terrified",kind:"pin",scary:1,title:"Too scared to sleep",where:"Your home",cond:()=>S.fear>=85&&S.day>1,
   intro:()=>"Every sound is a snake. Every shadow has eyes. Something just tapped on your web. Twice.",
   scene:()=>homeScene(eyePair(250,120,"#ffd23f",1.2,"lurk")+eyePair(320,150,"#ff3a2a",1,"lurk",1.2)+bubble(110,82,"who's there?!",104),{mood:"scared"}),
@@ -1226,6 +1299,10 @@ const EV=[
       {label:"Use your super senses",ic:"eye",cond:()=>S.items.senses,go:()=>{scare(-30);return out("You sniff. You listen. You feel the ground. The scary thing out there is... a snail. A big one. You go back to sleep.",homeScene("",{mood:"sleep"}),"used my super senses")}},
       {label:"Let your Sense Thief take your fear",ic:"eye",cond:()=>S.thiefName,go:()=>{scare(-30);return out(`${S.thiefName} reaches out and borrows your scared feeling, the way it borrows your nose. It shivers once, giggles, and throws the fear into the bushes.`,homeScene("",{mood:"sleep"}),`${S.thiefName} took my fear away`)}},
       {label:"Go completely dark",cond:()=>S.items.dark,go:()=>{scare(-30);return out("You do the Eleven trick. Total darkness. Nothing can see you. You can see a little. You sleep like a rock. On a rock.",homeScene("",{mood:"sleep"}),"went completely dark")}},
+      {label:"Set an intention to sleep",ic:"star",cond:()=>S.items.focus,go:()=>{scare(-30);return out("You set an intention: I WILL SLEEP SAFE TONIGHT. You swat away every scary thought before it lands. And you do.",homeScene("",{mood:"sleep"}),"set an intention to sleep safe")}},
+      {label:"Let your intention glow",ic:"star",cond:()=>S.intentName,go:()=>{scare(-30);return out(`${S.intentName} glows bright all night, like a nightlight that hopes for you. Nothing scary comes near the light.`,homeScene(glimmer(200,110,1),{mood:"sleep"}),`${S.intentName} glowed all night`)}},
+      {label:"Pretend you're not scared",ic:"talk",cond:()=>S.items.actor,go:()=>{scare(-30);return out("You pretend you're the bravest spider-person in the Spider Verse. You pretend so well that it comes true. Again.",homeScene("",{mood:"determined"}),"pretended to be brave, and it worked")}},
+      {label:"Let your Copycat be brave for you",ic:"talk",cond:()=>S.copyName,go:()=>{scare(-30);return out(`${S.copyName} copies the bravest person it knows: you. It stands guard all night, looking exactly like a brave you.`,homeScene(copycat(240,170),{mood:"sleep"}),`${S.copyName} stood guard`)}},
       {label:"Let your shadow stand guard",cond:()=>S.shadowName,go:()=>{scare(-30);return out(`${S.shadowName} stands in front of your web all night, eight shadow legs spread wide. Anything that looks at it decides to look somewhere else.`,homeScene(shadowSp(230,170),{mood:"sleep"}),`${S.shadowName} stood guard`)}},
       {label:"Let your moth hum",ic:"moon",cond:()=>S.mothName,go:()=>{scare(-30);return out(`${S.mothName} lands on your nose and hums the Hum. Low and slow. You're asleep before the third hum.`,homeScene("",{mood:"sleep"}),`${S.mothName} hummed me to sleep`)}},
       {label:"Blow the silver whistle",ic:"train",cond:()=>S.items.whistle,go:()=>{scare(-30);return out("TWEEEET. The Night Train pulls up. You sleep in a velvet seat, rocking gently, all the way around the Spider Verse and back. The conductor tucks you in.",homeScene("",{mood:"sleep",cap:S.items.cap}),"slept on the Night Train")}},
@@ -1282,7 +1359,7 @@ const EV=[
   scene:()=>stage(fridge(0,1)+eyePair(195,174,"#ffd23f",.8,"blink")+sp(90,168,{mood:"scared",reach:true})+bubble(40,92,"don't do it...",112),"A glowing fridge drawer"),
   ch:[{label:"Open it",go:()=>{S.items.crown=1;S.flies+=15;scare(-10);return out("You pull it open. Inside sits one fly the size of your head, wearing a crown. \"FINALLY,\" it says. It's the Fly King. He makes you Royal Fly Taster, gives you a tiny crown, and 15 of his least favorite subjects.",stage(fridge(1)+`<g transform="translate(195 150) scale(3)">${fly(0,0)}</g><path d="M186 128 l3 -8 l3 5 l3 -7 l3 7 l3 -5 l3 8z" fill="#ffd23f"/>`+sp(100,168,{mood:"happy",reach:true})+bubble(206,92,"FINALLY.",70),"The Fly King"),"opened the drawer. met the Fly King")}},
    {label:"Keep it shut",go:()=>{scare(12);return out("You hold the drawer shut with four legs. The breathing stops. Then, very quietly, the drawer says your name.",stage(fridge(0,1)+sp(120,168,{mood:"scared",grab:true})+`<text class="bt breathe" x="195" y="206" text-anchor="middle" font-size="11" fill="#c9a8ff">...psst...</text>`,"Holding the drawer shut"),"kept the drawer shut. it said my name")}}]},
- {id:"footsteps",kind:"pool",scary:1,title:"Footsteps behind you",where:"The road home",cond:()=>S.day>=3,w:()=>2+(S.weather==="fog"?3:0),
+ {id:"footsteps",kind:"pool",scary:1,safe:1,title:"Footsteps behind you",where:"The road home",cond:()=>S.day>=3,w:()=>2+(S.weather==="fog"?3:0),
   intro:()=>"Walking home. Behind you: step. step. step. You stop. The steps stop. You can feel someone breathing on the back of your head.",
   scene:()=>stage(potty(300,0)+sp(130,168,{mood:"scared"})+`<g opacity=".85">${shadowSp(220,168)}</g>`+bubble(70,92,"...hello?",72),"Something behind you"),
   ch:[{label:"Run!",game:1,go:()=>({how:"Tap the stage as fast as you can!",mini:cb=>chaseGame(26,6,w=>{scare(w?-6:12);
@@ -1395,13 +1472,28 @@ const EV=[
   ch:[{label:"Eat royal flies",go:()=>{S.flies+=8;hungry(35);return out("Golden flies on silver plates. The King eats forty. You eat eight and take the rest home in your cape.",stage(throneRoom()+spiderKing(250,150,{mood:"happy"})+sp(110,168,{mood:"happy",grab:true})+bubble(60,90,"royal crunch"),"Feasting",false),"feasted with the Spider King")}},
       {label:"Dance with the King",go:()=>{scare(-12);const back=S.extra?1:0;S.extra=(S.extra||0)-back;return out(`The King dances with all eight legs. So do you. Sixteen legs of dancing. ${back?"He's so happy he takes one night off your stay.":"Everyone claps. Slowly. The zombies are trying their best."}`,stage(throneRoom()+confetti()+spiderKing(250,150,{mood:"happy",wave:true})+sp(110,168,{wave:true}),"Dancing with the King",false),`danced with the King${back?" (1 night back)":""}`)}}]},
 
+ /* ----- more eating ----- */
+ {id:"cafe",kind:"pool",title:"The Fly Café",where:"Spider Town",cond:()=>true,w:()=>2+(S.hunger<50?2:0),
+  intro:()=>"The Fly Café is packed. The cook, a very sweaty spider-person, waves you into the kitchen. \"The fly stew needs stirring, and all eight of my arms are tired. Stir it for me and you eat free!\"",
+  scene:()=>stage(town()+`<ellipse cx="185" cy="180" rx="30" ry="10" fill="#2a2a2a"/>`+stink(172,150)+sp(110,168,{mood:"happy"})+pal2(260,168,{flip:true})+bubble(200,90,"stir it!",64),"The Fly Café"),
+  ch:[{label:"Stir the fly stew",game:1,go:()=>({how:"Drag around the pot in circles. Not too fast, or it splashes!",mini:cb=>stirGame(r=>{hungry(r.ok?35:10);
+     cb(out(r.ok?"The stew turns a beautiful swampy green. The cook tastes it and cries happy tears. You eat two bowls. Free.":"The stew splashes everywhere. The cook hands you a mop and a very small bowl.",stage(town()+sp(130,168,{mood:r.ok?"happy":"gross"})+pal2(230,168,{flip:true})+bubble(80,92,r.ok?"delicious!":"oops..."),"After stirring"),r.ok?"stirred the perfect fly stew":"splashed the fly stew"))})})},
+      {label:"Order the special (3 flies)",cond:()=>S.flies>=3,go:()=>{S.flies-=3;hungry(25);return out("The special is fly stew on toast. It's delicious. You don't ask what the toast is made of.",stage(town()+sp(130,168,{mood:"happy"})+bubble(80,92,"yum"),"The café special"),"ate the café special")}}]},
+ {id:"webdinner",kind:"pool",title:"Dinner in your web",where:"Your home",cond:()=>true,w:()=>2+(S.hunger<50?3:0),
+  intro:()=>"Flies are buzzing around your web tonight. Lots of them. If you're quick, they're dinner.",
+  scene:()=>homeScene(fly(80,110)+fly(120,90,.2)+fly(60,140,.1),{mood:"happy"}),
+  ch:[{label:"Wrap them up",game:1,go:()=>({how:"Tap each fly once it's stuck in your web!",mini:cb=>wrapGame(r=>{S.flies+=r.got;hungry(r.got*6);
+     cb(out(r.ok?`You wrap up ${r.got} flies like little snack burritos. Dinner is served.`:`You only wrap ${r.got} before the rest wiggle free. A small dinner.`,homeScene(bubble(110,82,`${r.got} wrapped!`,90),{mood:r.ok?"happy":"gross"}),`wrapped ${r.got} flies`))})})},
+      {label:"Let them go",go:()=>out("You let them buzz away. One comes back to say thank you. You eat it. Oops.",homeScene("",{mood:"happy"}),"let the flies go (mostly)")}]},
  /* ----- everyday ----- */
  {id:"fridge",kind:"pool",title:"Midnight snack",where:"The Fridge",cond:()=>true,w:()=>2+(S.hunger<50?4:0),
-  intro:()=>"Your stomach growls. All eight legs agree. Across the field, the fridge hums in the dark. Its light is the only light for a mile.",
+  intro:()=>"Your stomach growls. All eight legs agree. Across the field, the fridge hums in the dark. Its light is the only light for a mile. They say a golden fly hides in there sometimes.",
   scene:()=>stage(fridge(1)+fly(175,75)+fly(205,78,.2)+fly(190,120,.1)+sp(90,168,{mood:"happy"})+bubble(48,96,"snacks!"),"The fridge"),
-  ch:[{label:"Catch flies",game:1,go:()=>({how:"Tap the flies before they get away!",mini:cb=>flyGame(fridge(1),9,8,n=>{S.flies+=n;hungry(n*6);
-    cb(out(n?`You snag ${n} flies out of the air. Cold, crunchy, perfect.`:"Every fly got away. Turns out cold flies are fast.",stage(fridge(1)+sp(110,168,{mood:n?"happy":"gross",grab:true})+bubble(40,70,n?`+${n} flies!`:"zero?!"),"After catching flies"),`caught ${n} flies`))})})},
-   {label:"Grab one and go",go:()=>{hungry(10);return out("You grab one fly and eat it on the walk home. Simple. Classy.",stage(fridge(0)+sp(100,168,{walk:true,mood:"happy"}),"Snack on the go"),"grabbed a quick snack")}}]},
+  ch:[{label:"Catch flies",game:1,go:()=>({how:"Tap the flies before they get away!",mini:cb=>flyGame(fridge(1),9,8,(n,g)=>{S.flies+=n;hungry(n*6);
+    cb(out((n?`You snag ${n} flies out of the air. Cold, crunchy, perfect.`:"Every fly got away. Turns out cold flies are fast.")+(g?" And you caught the GOLDEN FLY! +1 life.":""),stage(fridge(1)+sp(110,168,{mood:n?"happy":"gross",grab:true})+bubble(40,70,n?`+${n} flies!`:"zero?!"),"After catching flies"),`caught ${n} flies`))},{golden:1})})},
+   {label:"Raid the fridge shelves",game:1,go:()=>({how:"Flip two snacks at a time and find the matching pairs!",mini:cb=>memoryGame(r=>{const food=r.eaten.filter(k=>k!=="gold");S.flies+=food.filter(k=>k==="fly").length*3;hungry(food.length*10);
+     cb(out((food.length?`You raid the shelves and eat ${food.map(k=>SNACKNAME[k]).join(", ")}.`:"The fridge door swings shut before you find a single snack. Your stomach growls at it.")+(r.gold?" And you found the GOLDEN FLY! +1 life.":""),stage(fridge(1)+sp(110,168,{mood:food.length?"happy":"gross",grab:true})+bubble(40,70,food.length?"so full!":"hmph",64),"After raiding the fridge"),`raided the fridge (${r.pairs} pairs)`))},{golden:1})})},
+   {label:"Grab one and go",go:()=>{hungry(10);if(Math.random()<.2){gainLife("You grabbed the GOLDEN FLY!");return out("You reach in to grab one fly... and it's GOLDEN. It tastes like sunshine. You feel stronger already.",stage(fridge(1)+sp(100,168,{mood:"happy",grab:true})+bubble(40,70,"GOLDEN?!",72),"The golden fly"),"grabbed the golden fly: +1 life")}return out("You grab one fly and eat it on the walk home. Simple. Classy.",stage(fridge(0)+sp(100,168,{walk:true,mood:"happy"}),"Snack on the go"),"grabbed a quick snack")}}]},
  {id:"swarm",kind:"pool",title:"Fly swarm!",where:"Everywhere",cond:()=>S.weather==="swarm",w:()=>8,
   intro:()=>"The air is thick with flies. Free food is buzzing at face height. Zombies are swatting. Spiders are smiling.",
   scene:()=>homeScene("",{mood:"happy"}),
@@ -1432,6 +1524,8 @@ const EV=[
   scene:()=>stage(village()+`<rect x="150" y="150" width="70" height="40" fill="#4a4a4a"/><rect x="146" y="140" width="78" height="12" fill="#6a6a6a"/>`+lantern(184,130)+zombie(250,"shamble")+sp(110,168),"Zombie market"),
   ch:[{label:"Buy the lantern (8 flies)",cond:()=>!S.items.lantern&&S.flies>=8,go:()=>{S.flies-=8;S.items.lantern=1;scare(-15);return out("You buy the glowing lantern and hang it in your home. The eyes in the bushes don't come as close anymore.",homeScene("",{mood:"happy"}),"bought a lantern")}},
    {label:"Buy a gray muffin (2 flies)",cond:()=>S.flies>=2,go:()=>{S.flies-=2;hungry(20);return out("The gray muffin tastes like a gray muffin. Somehow it's filling.",stage(village()+zombie(250,"")+sp(130,168,{mood:"gross"})+bubble(80,92,"...gray."),"Gray muffin"),"ate a gray muffin")}},
+   {label:"Enter the muffin-stacking contest",game:1,go:()=>({how:"Tap to drop the swinging muffin onto the stack!",mini:cb=>stackGame(r=>{hungry(r.n*6);if(r.ok)S.flies+=6;
+     cb(out(r.ok?"You stack six gray muffins into a wobbly tower. The zombie judges say \"uhhh\" in awe. You win 6 flies. Then you eat the tower.":`Your tower topples after ${r.n} muffin${r.n===1?"":"s"}. You eat the ones that landed. They taste gray.`,stage(village()+zombie(260,"")+sp(130,168,{mood:r.ok?"happy":"gross"})+bubble(80,92,r.ok?"champion!":"oops"),"The muffin contest"),r.ok?"won the muffin-stacking contest":"entered the muffin-stacking contest"))})})},
    {label:"Just say hi",go:()=>out(pick(["You say hi to the zombie selling muffins. It says 'uhhh.' You say 'uhhh' back. A real conversation.","You say hi. Three zombies turn their heads toward you at the same time, very slowly. Then they wave. It takes a full minute."]),stage(village()+zombie(240,"shamble")+sp(120,168,{wave:true})+bubble(200,92,"uhhh",50),"Saying hi"),"said hi at the market")}]},
  {id:"build",kind:"pool",title:"Home improvement",where:"Your home",cond:()=>S.home<3,w:()=>2.5,
   intro:()=>`Your home is ${HOME_NAMES[S.home]}. ${S.home===0?"Things keep looking at you while you sleep. You need walls. Or at least a web.":"It could be more."}`,
@@ -1476,7 +1570,7 @@ function buildTonight(){
   return list.map(e=>e.id);
 }
 function startNight(){
-  stopMini();S.pinkNight=false;SCRIPT=null;
+  stopMini();S.pinkNight=false;SCRIPT=null;CUR_DANGER=false;if(S.dead)return;
   if(S.day===1&&!S.arrived){S.weather="calm";$("game").hidden=false;return runChapter(1)}
   const ch=chapterFor(S.day);
   S.weather=ch?"calm":rollWeather();
@@ -1486,8 +1580,9 @@ function startNight(){
   if(S.weather==="blackout")scare(12);
   if(S.weather==="fog")scare(4);
   scare(-(1+Math.min(3,S.pals.length)+(S.items.lantern?2:0)+S.home));
-  hungry(S.items.belly?-3:-6);
+  hungry(S.items.belly?-2:-3);
   if(S.items.glow)scare(-2);
+  if(checkBody())return;
   if(ch){S.tonight=[];save();return runChapter(S.day)}
   S.tonight=buildTonight();save();showTonight();
 }
@@ -1507,6 +1602,7 @@ function showTonight(){
     b.onclick=()=>openEvent(e);box.appendChild(b)});
 }
 function openEvent(e){
+  CUR_DANGER=!!e.scary&&!e.safe;
   S.visits[e.id]=(S.visits[e.id]||0)+1;if(e.pink)S.pinkNight=true;
   if(e.scary){sting();scare(3)}
   render();
@@ -1526,9 +1622,10 @@ function conclude(e,r){
   if(e.kind==="cal")S.done[e.id]=1;
   $("stage").innerHTML=r.scene;$("sText").textContent=r.text;
   S.log.push({d:S.day,t:`${e.title}: ${r.log||""}`});
-  S.tonight=[];render();save();showSleep();
+  S.tonight=[];render();save();checkBody();showSleep();
 }
 function showSleep(){
+  if(S.dead){$("choices").innerHTML="";return}
   const box=$("choices");box.className="choices";box.innerHTML="";
   const a=document.createElement("button");a.id="sleep1";a.innerHTML=icon("sleep")+`<span>${S.day>=total()-1?"Sleep (last night)":"Sleep until tomorrow"}</span>`;a.onclick=()=>sleep(1);
   const b=document.createElement("button");b.id="sleepMore";b.innerHTML=icon("nap")+"<span>Sleep until something happens</span>";b.onclick=()=>sleep(skipLen());
@@ -1539,18 +1636,21 @@ function skipLen(){
   return Math.max(1,Math.min(nextCal-S.day,rnd(4,9)));
 }
 function sleep(n){
-  S.pinkNight=false;
-  if(n>1){hungry(-4*(n-1));if(S.hunger<12)S.hunger=12;S.flies+=S.home*(n-1);scare(-(n-1))}
+  if(S.dead)return;S.pinkNight=false;
+  if(n>1){hungry(-2*(n-1));if(S.hunger<12)S.hunger=12;S.flies+=S.home*(n-1);scare(-(n-1))}
   S.day=Math.min(total(),S.day+n);
-  if(S.day>=total())return finish();
-  flash();startNight();window.scrollTo({top:0,behavior:"smooth"});
+  if(S.day>=total())return bossNight();
+  const next=()=>{flash();startNight();window.scrollTo({top:0,behavior:"smooth"})};
+  if(S.arrived&&!SHIFTING&&Math.random()<DREAM_CHANCE){flash();return showDream(next)}
+  next();
 }
 function flash(){const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
 
-const BADGES={hat:"Top hat",socks:"Eight tiny socks",clip:"Nose clip",lantern:"Lantern",jar:"Gerald in a jar",crown:"Fly King's crown",ribbon:"Gold web ribbon",mayor:"Mayor's best friend",starfish:"Starfish Trick",feather:"Raven feather",glow:"Purple glow",belly:"Never-hungry belly",friendly:"Friends with everyone",ticket:"One-way ticket",whistle:"Silver whistle",cap:"Conductor's hat",cape:"Royal cape",beat:"Steady heartbeat",key:"Skeleton key",senses:"Super senses",dark:"See in the dark"};
-const BADGE_METHOD={starfish:"raven",feather:"raven",glow:"julia",belly:"julia",friendly:"julia",beat:"heartbeat",key:"heartbeat",senses:"sunni",dark:"eleven",ticket:"train",whistle:"train",cap:"train"};
-function mates(){const m=[];if(S.zed)m.push(S.zed>=4?"Mayor Zed":"Zed the zombie");if(S.egg===1||S.egg===2)m.push("A mysterious egg");if(S.egg>=3)m.push(S.snakeNames);if(S.pip)m.push("Pip");if(S.gerald===1||S.gerald===3)m.push("Gerald");if(S.ravenName)m.push(S.ravenName+" the raven");if(S.mothName)m.push(S.mothName+" the moth");if(S.houseName)m.push(S.houseName+" the haunted house");if(S.thiefName)m.push(S.thiefName+" the Sense Thief");if(S.shadowName)m.push(S.shadowName+" the shadow");return m}
+const BADGES={hat:"Top hat",socks:"Eight tiny socks",clip:"Nose clip",lantern:"Lantern",jar:"Gerald in a jar",crown:"Fly King's crown",ribbon:"Gold web ribbon",mayor:"Mayor's best friend",starfish:"Starfish Trick",feather:"Raven feather",glow:"Purple glow",belly:"Never-hungry belly",friendly:"Friends with everyone",ticket:"One-way ticket",whistle:"Silver whistle",cap:"Conductor's hat",cape:"Royal cape",beat:"Steady heartbeat",key:"Skeleton key",senses:"Super senses",dark:"See in the dark",focus:"Laser focus",actor:"Master pretender"};
+const BADGE_METHOD={starfish:"raven",feather:"raven",glow:"julia",belly:"julia",friendly:"julia",beat:"heartbeat",key:"heartbeat",senses:"sunni",dark:"eleven",focus:"intention",actor:"pretend",ticket:"train",whistle:"train",cap:"train"};
+function mates(){const m=[];if(S.zed)m.push(S.zed>=4?"Mayor Zed":"Zed the zombie");if(S.egg===1||S.egg===2)m.push("A mysterious egg");if(S.egg>=3)m.push(S.snakeNames);if(S.pip)m.push("Pip");if(S.gerald===1||S.gerald===3)m.push("Gerald");if(S.ravenName)m.push(S.ravenName+" the raven");if(S.mothName)m.push(S.mothName+" the moth");if(S.houseName)m.push(S.houseName+" the haunted house");if(S.thiefName)m.push(S.thiefName+" the Sense Thief");if(S.shadowName)m.push(S.shadowName+" the shadow");if(S.intentName)m.push(S.intentName+" the living intention");if(S.copyName)m.push(S.copyName+" the Copycat");return m}
 function render(){
+  {const L=S.lives??START_LIVES;$("hearts").innerHTML=Array.from({length:Math.max(START_LIVES,L)},(_,i)=>heartSvg(i<L)).join("")}
   $("dDay").textContent=S.day;$("dTot").textContent=total();$("dFlies").textContent=S.flies;$("dHeads").textContent=S.heads;$("dFriends").textContent=S.pals.length;
   $("sDay").textContent="Night "+S.day;
   $("hungerBar").style.width=S.hunger+"%";$("hungerTxt").textContent=S.hunger>70?"Stuffed":S.hunger>40?"Okay":S.hunger>15?"Hungry":"Starving";
@@ -1593,6 +1693,8 @@ function showEnd(){
   ${S.extra?`<li>The Spider King kept you ${S.extra} extra nights</li>`:""}
   <li>Lived with: ${m.length?m.join(", "):"nobody, just you and the smell"}</li>
   <li>Brought home: ${got.length?got.join(", "):"nothing but the smell"}</li>
+  ${S.bossBeaten?`<li>Beat the Ghost Spider${S.bossTries?` (after ${S.bossTries+1} tries)`:""}. He's a star now.</li>`:""}
+  <li>Lives left: ${S.lives??START_LIVES}</li>
   <li>How scared you ended up: ${S.fear>60?"still very":S.fear>30?"a little":"not at all"}</li>
   <li>You have two legs again. It feels like not enough legs.</li></ul>
   <p style="margin:10px 0 0;color:var(--dim);font-size:14px">Somewhere far away, a porta potty knocks three times.</p>`;
@@ -1849,8 +1951,14 @@ function beginAttempt(){EASE=1+Math.min(.6,(ATTEMPT-1)*.15);const M=METHODS[S.me
   $("shName").textContent=M.name;$("shTry").textContent=ATTEMPT>1?`Attempt ${ATTEMPT}`:"";
   if(M.sound)startBed(M.sound);runPhase(0)}
 function runPhase(i){const P=SHIFT[S.method];if(i>=P.length)return shiftWorked();
-  chips(i);const ph=P[i];$("shWhere").textContent=ph.title;$("shText").textContent=ph.how;$("shBtns").innerHTML="";
-  phaseCard(ph.title,()=>ph.run(r=>{if(r.ok){chips(i+1);setTimeout(()=>runPhase(i+1),500)}else shiftFailed(r.why)}))}
+  chips(i);const ph=P[i],r=(HOW[S.method]||[])[i]||[ph.how,"",""];stopMini();
+  $("shWhere").textContent=`Step ${i+1} of ${P.length}: ${ph.title}`;$("shText").innerHTML=`<span class="howlbl">How to play</span>`+howTo(r);
+  $("stage").innerHTML=stage(`<rect width="360" height="220" fill="#06070f"/><text class="bt" x="180" y="92" text-anchor="middle" font-size="${Math.min(26,Math.floor(520/ph.title.length))}" fill="#3fbf5a">${ph.title}</text><text class="bt" x="180" y="126" text-anchor="middle" font-size="13" fill="#c9aaa4">read how to play below,</text><text class="bt" x="180" y="146" text-anchor="middle" font-size="13" fill="#c9aaa4">then tap Start</text>`,ph.title,false,{fear:0});
+  const b=document.createElement("button");b.id="startPhase";b.className="big";b.style.cssText="grid-column:1/-1";b.textContent=`Start step ${i+1}`;
+  b.onclick=()=>{$("shBtns").innerHTML="";try{$("stage").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}countIn(()=>ph.run(res=>{if(res.ok){chips(i+1);setTimeout(()=>runPhase(i+1),600)}else shiftFailed(res.why)}))};
+  const box=$("shBtns");box.innerHTML="";box.appendChild(b)}
+function countIn(then){const st=["3","2","1","GO!"];let k=0;const go=()=>{if(k>=st.length)return then();
+  $("stage").innerHTML=stage(`<rect width="360" height="220" fill="#06070f"/><text class="bt pop" x="180" y="130" text-anchor="middle" font-size="56" fill="${k===3?"#3fbf5a":"#ffd23f"}">${st[k]}</text>`,"",false,{fear:0});k++;setTimeout(go,k===4?450:600)};go()}
 function shiftFailed(why){stopMini();stopBed();sting();const M=METHODS[S.method];
   $("stage").innerHTML=stage(bedroomBg()+kidInBed(1)+bubble(72,84,"it didn't work...",124),"You, awake in your bedroom",false,{fear:0});
   $("shWhere").textContent="The shift didn't work";
@@ -2093,7 +2201,7 @@ STORY.eleven={
   gone:{where:"Your rock",text:"You wake up and look down. No shadow. The red moon is right there, and the rock has a shadow, and the porta potties have shadows. You don't. Then you hear zombies screaming in town. Very slowly.",
    scene:()=>homeScene(bubble(110,82,"where's my shadow?",132),{mood:"scared"}),
    ch:[{label:"Run to town",say:"You run to Spider Town.",to:"town"}]},
-  town:{where:"Spider Town",scary:1,text:"A spider-shaped shadow is stealing hats, popping out of porta potties, and scaring zombies. It's YOUR shadow. It's having the best night of its life.",
+  town:{where:"Spider Town",scary:1,safe:1,text:"A spider-shaped shadow is stealing hats, popping out of porta potties, and scaring zombies. It's YOUR shadow. It's having the best night of its life.",
    scene:()=>stage(town()+zombie(250,"shamble")+`<g class="jump">${shadowSp(170,168)}</g>`+sp(70,168,{mood:"scared"})+bubble(30,90,"come BACK!",80),"Your shadow running around town"),
    ch:[{label:"Sneak up on it",game:{how:"Only move while it looks away!",run:cb=>freezeGame(10,cb)},after:r=>({say:r.ok?"You sneak right up behind it and grab it. It squeaks. Shadows can squeak. Who knew.":"It sees you every time. It thinks it's a game. Finally it lets you catch it, laughing a silent shadow laugh."}),to:"talk"},
        {label:"Whistle for it",say:"You whistle. Your shadow freezes, then slinks over, looking guilty, holding nine hats.",to:"talk"}]},
@@ -2103,7 +2211,7 @@ STORY.eleven={
        {label:"Ask it to come back",say:"Your shadow sighs and slides back under your feet. But it keeps poking you."}]}},
   end:say=>({where:"Night 2 is over",text:say+" That night your shadow sleeps standing up next to your rock. It snores. Silently.",scene:homeScene(shadowSp(240,170,{scale:.7}),{mood:"sleep"}),log:"My shadow ran away and scared half of Spider Town."})},
  3:{title:"Two of You",tip:"There are two of you now.",start:"two",beats:{
-  two:{where:"Your rock",scary:1,text:"You wake up and your shadow has grown its own body. Eight legs and all. It's a shadow-spider-person now, made of darkness. \"I want to be my OWN spider,\" it says. But its legs keep falling off. And the eyes in the bushes think it's a monster.",
+  two:{where:"Your rock",scary:1,safe:1,text:"You wake up and your shadow has grown its own body. Eight legs and all. It's a shadow-spider-person now, made of darkness. \"I want to be my OWN spider,\" it says. But its legs keep falling off. And the eyes in the bushes think it's a monster.",
    scene:()=>homeScene(shadowSp(250,170)+eyePair(320,150,"#ff3a2a",1,"lurk")+eyePair(300,120,"#ffd23f",1,"lurk",1),{mood:"scared"}),
    ch:[{label:"Help it put its legs on",game:{how:"Drag each shadow leg onto a glowing spot!",run:cb=>mergeGame(cb,{shadow:1})},after:r=>({say:r.ok?"Every shadow leg snaps on. Your shadow takes its first real steps. The eyes in the bushes calm down. It's not a monster. It's just new.":"A couple of legs go on upside down. Your shadow walks funny, but it walks. The eyes in the bushes back off anyway."}),to:"name"},
        {label:"Turn off all the lights",say:"You do the Eleven trick: total darkness. In the pitch black, nobody can tell who's a shadow. The eyes in the bushes give up and go to bed.",to:"name"}]},
@@ -2112,6 +2220,569 @@ STORY.eleven={
    ch:nameCh(["Inkblot","Dusk","Murky"],"moon","shadowName",n=>`"${n}," you say. ${n} does a tiny happy dance with all eight shadow legs. You don't have a shadow anymore. You have a best friend.`)}},
   end:say=>({where:"Night 3 is over",text:say+` ${S.shadowName} lives with you now. When the dark gets scary, ${S.shadowName} stands in front of you. Shadows aren't afraid of anything.`,scene:homeScene("",{mood:"sleep"}),log:`My shadow became its own spider. Named it ${S.shadowName}.`})}
 };
+
+/* ---------- the Intention and Pretend methods ---------- */
+const wrapText=(t,n)=>{const w=t.split(" "),L=[];let c="";w.forEach(x=>{if((c+" "+x).trim().length>n){L.push(c.trim());c=x}else c+=" "+x});if(c.trim())L.push(c.trim());return L};
+const starsBg=c=>`<rect width="360" height="220" fill="${c||"#070a18"}"/>${STARS.map(([x,y,r,d])=>`<circle class="tw" style="animation-delay:${d}s" cx="${x}" cy="${y+60}" r="${r}" fill="#dfe6ff"/>`).join("")}`;
+
+// INTENTION 1: keep your finger on your glowing intention while it floats around
+function orbGame(then){const k=ez(),TL=20000*k,R=30*k,t0=performance.now();let prog=0,on=false,fx=-99,fy=-99,live=true,raf,prev=t0;
+  $("stage").innerHTML=stage(starsBg()+`<g id="orb"><g opacity=".4"><circle class="glow" r="36" fill="#ffd23f"/></g><circle id="oc" r="19" fill="#fff4b0" stroke="#ffd23f" stroke-width="3"/>
+    <text class="bt" y="36" text-anchor="middle" font-size="9" fill="#ffe58a">I WILL WAKE UP</text><text class="bt" y="47" text-anchor="middle" font-size="9" fill="#ffe58a">IN THE SPIDER VERSE</text></g><g id="fing"></g>`+hud(false),"Your glowing intention",false,{fear:0});
+  const finish=(ok,why)=>{if(!live)return;halt();MINI=null;setTimeout(()=>then({ok,why}),ok?900:1000)};
+  const tick=now=>{const dt=(now-prev)/1000;prev=now;const t=(now-t0)/k,x=180+118*Math.sin(t*.0009),y=112+50*Math.sin(t*.0014+1);
+    const o=$("orb");if(o)o.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    const near=on&&Math.hypot(fx-x,fy-y)<R;prog=Math.max(0,Math.min(100,prog+(near?dt*100/7:-dt*100/10)));
+    const c=$("oc");if(c)c.setAttribute("r",(14+prog*.12).toFixed(1));fb(on?(near?"hold on to it...":"you lost it! catch it again"):"press on the glowing intention");
+    const m=$("mt");if(m)m.textContent=`Intention ${Math.round(prog)}% · ${Math.max(0,Math.ceil((TL-(now-t0))/1000))}s`;
+    if(prog>=100){fb("your intention is set!");return finish(true)}if(now-t0>TL)return finish(false,"Your intention faded before it was strong enough.");if(live)raf=requestAnimationFrame(tick)};
+  function halt(){live=false;cancelAnimationFrame(raf)}
+  raf=requestAnimationFrame(tick);
+  MINI={down(x,y){on=true;fx=x;fy=y},move(x,y){fx=x;fy=y},up(){on=false},stop:halt};
+}
+// INTENTION 2: tap away old-life thoughts before they reach your head. Let Spider Verse thoughts in.
+const OLDT=["homework","chores","school bus","dentist","math test","laundry","alarm clock","bedtime"],NEWT=["red moon","porta potty","cold flies","3-headed snake","spider pals","zombie village"];
+function guardGame(then){const k=ez(),T=18000,v=52/k,C=[180,124],O={},t0=performance.now();let lv=3,live=true,raf,prev=t0,next=t0+600,id=0;
+  $("stage").innerHTML=stage(starsBg("#0b0a1a")+`<g opacity=".3"><circle class="glow" cx="180" cy="124" r="40" fill="#ffd23f"/></g><circle cx="180" cy="124" r="18" fill="#e9b996"/><path d="M164 120 Q166 102 180 104 Q194 102 196 120 Q190 112 180 112 Q170 112 164 120Z" fill="#5a3320"/><path d="M172 126 q3 2 6 0 M182 126 q3 2 6 0" stroke="#1a0507" stroke-width="1.4" fill="none"/><g id="th"></g>`+hud(false),"Thoughts flying toward your sleeping head",false,{fear:0});
+  const upd=now=>{const t=$("mt");if(t)t.textContent=`Protect your intention · ${lives(lv)} · ${Math.max(0,Math.ceil((T-(now-t0))/1000))}s`};
+  const finish=(ok,why)=>{if(!live)return;halt();MINI=null;setTimeout(()=>then({ok,why}),ok?900:1000)};
+  const strike=msg=>{lv--;fb(msg);if(lv<=0)finish(false,"Too many old-life thoughts got in.")};
+  const spawn=()=>{const q=id++,old=Math.random()<.62,txt=old?pick(OLDT):pick(NEWT),a=Math.random()*Math.PI*2,w=txt.length*7+26;O[q]={x:C[0]+Math.cos(a)*215,y:C[1]+Math.sin(a)*150,old};
+    $("th").insertAdjacentHTML("beforeend",`<g id="t${q}" data-hit="${q}" style="cursor:pointer"><rect x="${-w/2}" y="-14" width="${w}" height="28" rx="14" fill="${old?"#c9cfd6":"#5a1016"}" stroke="${old?"#7d7d88":"#ff5a45"}" stroke-width="2"/><text class="bt" y="5" text-anchor="middle" font-size="12" fill="${old?"#2a2f3a":"#ffd2c8"}" pointer-events="none">${txt}</text></g>`)};
+  const tick=now=>{const dt=(now-prev)/1000;prev=now;if(now>=next&&now-t0<T-1500){spawn();next=now+rnd(700,1100)*k}
+    for(const q in O){const o=O[q],dx=C[0]-o.x,dy=C[1]-o.y,d=Math.hypot(dx,dy),e=$("t"+q);
+      if(d<26){delete O[q];if(e)e.remove();if(o.old)strike("an old thought got in!");else fb("yes... think about the Spider Verse")}
+      else{o.x+=dx/d*v*dt;o.y+=dy/d*v*dt;if(e)e.setAttribute("transform",`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})`)}}
+    upd(now);if(now-t0>=T&&!Object.keys(O).length){fb("your mind is clear");return finish(true)}if(live)raf=requestAnimationFrame(tick)};
+  function halt(){live=false;cancelAnimationFrame(raf)}
+  raf=requestAnimationFrame(tick);
+  MINI={hit(q){const o=O[q];if(!o||!live)return;delete O[q];const e=$("t"+q);if(e)e.remove();if(o.old)fb(pick(["poof!","go away, homework","not now!"]));else strike("you pushed away the Spider Verse!")},stop:halt};
+}
+// INTENTION 3: hold to float up, let go to sink. Stay in the glowing sleep stream.
+function driftPhase(done){const T=14000,w=34*EASE,X=90,t0=performance.now();let y=110,vy=0,hold=false,out=0,lv=3,live=true,raf,prev=t0;
+  const C=(x,t)=>112+44*Math.sin((x+t*.07)/62);
+  $("stage").innerHTML=stage(starsBg()+`<path id="band" fill="#a77bff" opacity=".22"/><path id="mid" stroke="#c9a8ff" stroke-width="1.5" stroke-dasharray="6 6" fill="none" opacity=".6"/>
+    <g id="cl"><g fill="#f4f1ea">${[[-12,2,10],[0,-4,13],[13,2,10],[0,6,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g><path d="M-6 1 q3 2 6 0 M2 1 q3 2 6 0" stroke="#1a0507" stroke-width="1.3" fill="none"/></g>
+    <rect id="lt" x="0" y="-112" width="360" height="112" fill="#000"/><rect id="lb" x="0" y="220" width="360" height="112" fill="#000"/>`+hud(false),"A dream cloud floating in a sleep stream",false,{fear:0});
+  const finish=(ok,why)=>{if(!live)return;halt();MINI=null;setTimeout(()=>done({ok,why}),ok?900:1000)};
+  const tick=now=>{const dt=Math.min(.05,(now-prev)/1000);prev=now;const t=now-t0;
+    vy+=(hold?-230:190)*dt;vy=Math.max(-110,Math.min(110,vy));y=Math.max(20,Math.min(212,y+vy*dt));
+    let up="",lo="";for(let x=0;x<=360;x+=12){const c=C(x,t);up+=(x?"L":"M")+x+" "+(c-w).toFixed(1);lo="L"+x+" "+(c+w).toFixed(1)+lo}
+    const b=$("band");if(b)b.setAttribute("d",up+lo.replace(/^L/,"L")+"Z");let md="";for(let x=0;x<=360;x+=12)md+=(x?"L":"M")+x+" "+C(x,t).toFixed(1);const m=$("mid");if(m)m.setAttribute("d",md);
+    const cl=$("cl");if(cl)cl.setAttribute("transform",`translate(${X} ${y.toFixed(1)})`);
+    if(Math.abs(y-C(X,t))>w){out+=dt;if(out>.7){lv--;out=0;y=C(X,t);vy=0;fb("you drifted out!");if(lv<=0)return finish(false,"You kept drifting out of the sleep stream and woke up.")}}else out=0;
+    const fr=Math.min(1,t/T),a=$("lt"),bb=$("lb");if(a)a.setAttribute("y",(-112+Math.max(0,fr-.6)/.4*70).toFixed(1));if(bb)bb.setAttribute("y",(220-Math.max(0,fr-.6)/.4*70).toFixed(1));
+    const h=$("mt");if(h)h.textContent=`Drifting to sleep ${Math.round(fr*100)}% · ${lives(lv)}`;
+    if(fr>=1){fb("zzz...");return finish(true)}if(live)raf=requestAnimationFrame(tick)};
+  function halt(){live=false;cancelAnimationFrame(raf)}
+  raf=requestAnimationFrame(tick);
+  MINI={down(){hold=true},up(){hold=false},stop:halt};
+}
+// PRETEND 1: you already live here. Pick what a spider-person would do.
+const QUIZ=[["It's dinner time. You grab...",["cold flies from the fridge","pizza from the oven"]],["You need the bathroom. You go to...",["a porta potty","the bathroom at home"]],
+  ["Something with three heads hisses at you. You...",["bonk the glowing head","call for your mom"]],["Time for bed. You climb into...",["your web hammock","your bed with pillows"]],
+  ["A zombie says \"uhhh.\" You say...",["\"uhhh\" right back","\"are you okay, sir?\""]],["You look up. The sky is...",["red, with a red moon","blue, with a yellow sun"]],
+  ["You want new shoes. You buy...",["eight tiny socks","one pair of sneakers"]],["Your friend waves at you with...",["four legs at once","one hand"]],
+  ["Morning comes, and the sun...",["never comes up. It's always night.","comes up, so you get ready for school"]],["Something smells like poop. You think...",["smells like home!","EW, so gross!"]]];
+function quizGame(need,then){const W=6500*ez(),qs=[...QUIZ].sort(()=>Math.random()-.5);let qi=0,got=0,lv=3,live=true,raf,cur=null;
+  $("stage").innerHTML=stage(`<rect width="360" height="220" fill="#000" opacity=".45"/><g id="qz"></g>`+hud(false),"Pretend you already live in the Spider Verse",true,{fear:0});
+  const upd=()=>{const t=$("mt");if(t)t.textContent=`Like a spider-person ${got}/${need} · ${lives(lv)}`};
+  const finish=(ok,why)=>{if(!live)return;halt();MINI=null;setTimeout(()=>then({ok,why}),ok?900:1000)};
+  const ask=()=>{if(qi>=qs.length)qi=0;const [q,ans]=qs[qi++],sw=Math.random()<.5,opts=sw?[ans[1],ans[0]]:ans;cur={good:sw?1:0,t:performance.now()};
+    $("qz").innerHTML=`<g class="pop">${wrapText(q,34).map((l,i)=>`<text class="bt" x="180" y="${64+i*20}" text-anchor="middle" font-size="16" fill="#f4e9e4">${l}</text>`).join("")}
+      ${opts.map((o,i)=>`<g data-hit="${i}" style="cursor:pointer"><rect x="30" y="${112+i*46}" width="300" height="38" rx="14" fill="#25090c" stroke="#ffd23f" stroke-width="2"/><text class="bt" x="180" y="${136+i*46}" text-anchor="middle" font-size="${o.length>30?12:14}" fill="#ffe58a" pointer-events="none">${o}</text></g>`).join("")}
+      <rect id="qb" x="30" y="100" width="300" height="4" rx="2" fill="#ffd23f"/></g>`};
+  const tick=now=>{if(cur){const fr=(now-cur.t)/W,b=$("qb");if(b)b.setAttribute("width",Math.max(0,300*(1-fr)).toFixed(1));if(fr>=1){cur=null;lv--;fb("too slow! a spider-person would know");upd();if(lv<=0)return finish(false,"You stopped pretending, and the Spider Verse slipped away.");setTimeout(()=>{if(live)ask()},700)}}
+    if(live)raf=requestAnimationFrame(tick)};
+  function halt(){live=false;cancelAnimationFrame(raf)}
+  upd();ask();raf=requestAnimationFrame(tick);
+  MINI={hit(i){if(!live||!cur)return;const ok=i===cur.good;cur=null;
+    if(ok){got++;fb(pick(["spoken like a spider!","you totally live here","nobody suspects a thing"]))}else{lv--;fb("that's what a HUMAN would do!")}upd();
+    if(got>=need)return finish(true);if(lv<=0)return finish(false,"You stopped pretending, and the Spider Verse slipped away.");setTimeout(()=>{if(live)ask()},650)},stop:halt};
+}
+// PRETEND 2: build the Spider Verse picture by dragging each piece onto its shadow
+const PIECES=[["the red moon",()=>`<circle r="15" fill="#ff5a45"/>`,310,44],["a porta potty",()=>`<rect x="-12" y="-20" width="24" height="40" rx="2" fill="#3d6fb0" stroke="#162740" stroke-width="2"/><path d="M-14 -18 Q0 -28 14 -18Z" fill="#2c5590"/>`,52,140],
+  ["a web",()=>web(0,0,20),132,56],["a 3-headed snake",()=>`<ellipse cy="14" rx="16" ry="4" fill="#4f7d2a"/>`+[-9,0,9].map(d=>`<path d="M0 14 Q${d} 2 ${d*1.3} -10" stroke="#5f8f33" stroke-width="4" fill="none"/><circle cx="${d*1.3}" cy="-10" r="5" fill="#6aa336"/>`).join(""),284,140],
+  ["a zombie",()=>`<rect x="-8" y="-4" width="16" height="22" fill="#6a5a8a"/><circle cy="-14" r="10" fill="#8fb27a"/><circle cx="-3" cy="-15" r="1.8" fill="#1a0507"/><circle cx="4" cy="-14" r="1.2" fill="#1a0507"/>`,220,132],["you",()=>sp(0,8,{scale:.55}),146,130]];
+function buildGame(then){const TL=30000*ez(),t0=performance.now(),P=PIECES.map((p,i)=>({x:30+i*60,y:200,hx:30+i*60,hy:200,done:0}));let drag=-1,placed=0,live=true,raf;
+  $("stage").innerHTML=stage(PIECES.map((p,i)=>`<g id="gh${i}" transform="translate(${p[2]} ${p[3]})" opacity=".22">${p[1]()}</g><circle id="gc${i}" cx="${p[2]}" cy="${p[3]}" r="24" fill="none" stroke="#ffd23f" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>`).join("")+
+    `<rect x="0" y="182" width="360" height="38" fill="#000" opacity=".5"/>`+P.map((p,i)=>`<g id="pc${i}" transform="translate(${p.x} ${p.y}) scale(.7)">${PIECES[i][1]()}</g>`).join("")+hud(false),"Build the Spider Verse",false,{fear:0});{const f=$("fb");if(f)f.setAttribute("y",172)}
+  const upd=()=>{const t=$("mt");if(t)t.textContent=`Build the picture ${placed}/${P.length} · ${Math.max(0,Math.ceil((TL-(performance.now()-t0))/1000))}s`};
+  const finish=(ok,why)=>{if(!live)return;halt();MINI=null;setTimeout(()=>then({ok,why}),ok?900:1000)};
+  const tick=now=>{upd();if(now-t0>TL)return finish(false,"You ran out of time to picture it.");if(live)raf=requestAnimationFrame(tick)};
+  function halt(){live=false;cancelAnimationFrame(raf)}
+  const put=(i,x,y,s)=>{const e=$("pc"+i);if(e)e.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})`)};
+  raf=requestAnimationFrame(tick);
+  MINI={down(x,y){let b=-1,bd=30;P.forEach((p,i)=>{if(p.done)return;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=i}});drag=b},
+    move(x,y){if(drag<0)return;const p=P[drag];p.x=x;p.y=y;put(drag,x,y,1)},
+    up(){if(drag<0)return;const p=P[drag],[n,,tx,ty]=PIECES[drag];
+      if(Math.hypot(p.x-tx,p.y-ty)<30*ez()){p.done=1;placed++;put(drag,tx,ty,1);const g=$("gh"+drag),c=$("gc"+drag);if(g)g.remove();if(c)c.remove();fb(`you picture ${n}!`);if(placed>=P.length){fb("you can see it ALL");finish(true)}}
+      else{p.x=p.hx;p.y=p.hy;put(drag,p.x,p.y,.7);fb("that goes somewhere else")}drag=-1},stop:halt};
+}
+// PRETEND 3: hang upside down from your web like a real spider-person. Tap to steady the swing.
+function hangGame(then){const T=15000,k=ez(),t0=performance.now();let a=.2,w=0,lv=3,live=true,raf,prev=t0,gust=t0+900;
+  $("stage").innerHTML=stage(`<rect width="360" height="220" fill="#000" opacity=".35"/>${web(180,8,30)}<path d="M120 200 A80 80 0 0 1 240 200" stroke="#3fbf5a" stroke-width="10" fill="none" opacity=".5"/><path d="M96 214 A100 100 0 0 1 120 200 M240 200 A100 100 0 0 1 264 214" stroke="#e2483d" stroke-width="10" fill="none" opacity=".6"/>
+    <line id="thr" x1="180" y1="8" stroke="#f4e9e4" stroke-width="1.5"/><g id="hg"></g><rect id="lt" x="0" y="-112" width="360" height="112" fill="#000"/><rect id="lb" x="0" y="220" width="360" height="112" fill="#000"/>`+hud(false)+
+    `<rect data-hit="0" width="360" height="220" fill="#000" fill-opacity="0" style="cursor:pointer"/>`,"You hanging upside down from your web",true,{fear:0});
+  $("hg").innerHTML=`<g transform="rotate(180)">${sp(0,0,{mood:"sleep",scale:.8})}</g>`;
+  const finish=(ok,why)=>{if(!live)return;halt();MINI=null;setTimeout(()=>then({ok,why}),ok?900:1000)};
+  const tick=now=>{const dt=Math.min(.05,(now-prev)/1000);prev=now;const t=now-t0,fr=Math.min(1,t/T);
+    if(now>=gust){w+=(Math.random()<.5?-1:1)*(.9+fr*.9)/k;gust=now+rnd(700,1300)}
+    w+=-8*Math.sin(a)*dt;w*=.996;a+=w*dt;
+    if(Math.abs(a)>.95){lv--;a=0;w=0;fb("you fell! climb back up...");flash();if(lv<=0)return finish(false,"You kept falling off your web and woke up.")}
+    const x=180+Math.sin(a)*120,y=8+Math.cos(a)*120,th=$("thr");if(th){th.setAttribute("x2",x.toFixed(1));th.setAttribute("y2",(y-22).toFixed(1))}
+    const g=$("hg");if(g)g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-a*57.3).toFixed(1)})`);
+    const lt=$("lt"),lb=$("lb");if(lt)lt.setAttribute("y",(-112+Math.max(0,fr-.65)/.35*80).toFixed(1));if(lb)lb.setAttribute("y",(220-Math.max(0,fr-.65)/.35*80).toFixed(1));
+    const m=$("mt");if(m)m.textContent=`Falling asleep ${Math.round(fr*100)}% · ${lives(lv)}`;if(Math.abs(a)>.6)fb("steady! tap!");
+    if(fr>=1){fb("zzz... you're asleep in your web");return finish(true)}if(live)raf=requestAnimationFrame(tick)};
+  function halt(){live=false;cancelAnimationFrame(raf)}
+  raf=requestAnimationFrame(tick);
+  MINI={hit(){if(!live)return;w*=.35;a*=.8;fb(pick(["steady...","ahh, better","hold still..."]))},stop:halt};
+}
+SHIFT.intention=[{title:"Set your intention",how:"",run:d=>orbGame(d)},{title:"Avoid old-life thoughts",how:"",run:d=>guardGame(d)},{title:"Drift off to sleep",how:"",run:driftPhase}];
+SHIFT.pretend=[{title:"Pretend you're already there",how:"",run:d=>quizGame(Math.max(4,Math.round(6/EASE)),d)},{title:"Visualize it",how:"",run:d=>buildGame(d)},{title:"Fall asleep in your web",how:"",run:d=>hangGame(d)}];
+
+/* ---------- how to play: [do, avoid, win] for every shifting step ---------- */
+const FOG=["Rub your finger over the picture to wipe the fog away.","Don't stop! The fog slowly creeps back.","Clear enough fog to see the Spider Verse before the timer runs out (the bar at the top shows how much)."];
+const HOW={
+ raven:[["Tap each glowing circle to stretch out an arm or a leg.","Nothing can go wrong here, so take your time.","Stretch out all 4 like a starfish."],
+   ["Tap the blue \"breathe\" bubbles when they pop up.","Don't tap the red ones, like \"itchy nose!\" That means you moved.","Make it to 100. Miss 3 breaths or move 3 times, and the shift fails."],FOG],
+ julia:[["Tap the gold \"I AM\" bubbles as they float up.","Don't tap the gray doubts, like \"THIS WON'T WORK.\" 3 doubts and the shift fails.","Pop 5 affirmations before time runs out."],
+   ["Tap the LEFT side to slow your brain waves down, the RIGHT side to speed them up.","Your waves drift on their own, so keep fixing them.","Keep the yellow dot in the purple theta zone (6 seconds in total)."],
+   ["Press and hold anywhere on the picture.","Don't let go before 100. Letting go 3 times fails the shift.","Keep holding until you count to 100."],FOG],
+ train:[["Read the sign on each train. Tap the train going to SPIDER VERSE.","Don't tap trains going anywhere else, and don't let the Spider Verse train leave without you. 3 mistakes and the shift fails.","Get on the Spider Verse train."],
+   ["Tap the Spider Verse things out the window: porta potties, snakes, zombies, the red moon.","Don't tap the gray thought clouds, like \"homework!\" 3 taps and the shift fails.","Imagine 6 Spider Verse things."],
+   ["Rub your finger over the window to clear the fog.","Don't stop! The fog creeps back.","Clear enough fog to see where the train is going."]],
+ heartbeat:[["When the dotted circle grows, press and hold. When it shrinks, let go.","Holding or letting go at the wrong time puts you out of sync.","Stay in sync for 3 breaths."],
+   ["Tap anywhere right when the heart beats, as the gold ring shrinks onto it.","Taps between beats don't count.","Hit 7 of the 10 heartbeats."],
+   ["Press on the picture and drag LEFT, slowly, to open the door.","Drag too fast and the door slams. 3 slams and the shift fails.","Open the door all the way."],
+   ["Just watch. Your eyes close by themselves.","Don't touch the screen at all, no matter what spooky words appear. 3 touches and the shift fails.","Stay still until your eyes close."]],
+ sunni:[["Tap each \"ouch\" lump in the bed. They hop around!","Don't run out of time.","Smooth all 7 lumps."],
+   ["Read the thing in the box, then tap the sense you'd feel it with: see, hear, smell, touch or taste. When an affirmation appears, tap \"say it!\"","A wrong sense or being too slow loses a chance. 3 and the shift fails.","Keep going until your bedroom disappears."],
+   ["Tap the screen right when a spider-sheep is over the fence.","Too early, too late, or missing a sheep loses a chance.","Count 7 spider-sheep."]],
+ eleven:[["Tap every glowing light to turn it off: lamp, hall light, phone, clock, nightlight and curtains.","Some turn back ON! Keep watching.","Make the room totally dark for 2 seconds."],
+   ["Press and slide your finger around the dark. The glow says cold, warmer or HOT.","Don't let the timer run out.","Hold still on the HOT spot for 1 second."],
+   ["Press a loose leg and drag it onto a glowing yellow dot on the body.","Don't run out of time.","Attach all 8 legs."],
+   ["Press the yellow dot, then slide your finger along the red thread.","Sliding off 3 times fails the shift. If you lift your finger, start again from the yellow dot.","Reach the red light at the end."]],
+ intention:[["Press and keep your finger on the glowing intention as it floats around.","If your finger slides off, your intention fades.","Fill the intention meter to 100%."],
+   ["Tap the GRAY old-life thoughts (homework, chores...) before they reach your head.","Don't tap the RED Spider Verse thoughts. Let those in! 3 mistakes and the shift fails.","Protect your head until the timer ends."],
+   ["Press and hold to float your dream cloud up. Let go to sink.","Stay inside the purple sleep stream. Drifting out 3 times fails the shift.","Stay in the stream until you fall asleep."]],
+ pretend:[["Pretend you already live in the Spider Verse. Tap what a spider-person would do.","Picking what a human would do, or taking too long, loses a chance. 3 and the shift fails.","Answer 6 like a spider-person."],
+   ["Press a piece at the bottom and drag it onto its matching shadow in the picture.","Don't run out of time.","Build the whole Spider Verse picture."],
+   ["You're hanging upside down from your web. Tap to steady yourself when you swing too far.","If you swing into the red, you fall. 3 falls and the shift fails.","Hang on until you fall asleep."]]};
+const howTo=r=>`<ul class="howto"><li><b class="do">Do</b><span>${r[0]}</span></li><li><b class="no">Avoid</b><span>${r[1]}</span></li><li><b class="win">Win</b><span>${r[2]}</span></li></ul>`;
+
+/* ---------- opening stories ---------- */
+function glimmer(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><g class="float"><g opacity=".4"><circle class="glow" r="20" fill="#ffd23f"/></g><path d="M0 -14 L4 -4 L14 -3 L6 4 L9 14 L0 8 L-9 14 L-6 4 L-14 -3 L-4 -4Z" fill="#ffe58a" stroke="#ffd23f"/><circle cx="-3" cy="0" r="1.6" fill="#1a0507"/><circle cx="3" cy="0" r="1.6" fill="#1a0507"/><path d="M-2 4 q2 2 4 0" stroke="#1a0507" stroke-width="1" fill="none"/></g></g>`}
+const worryCloud=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="float"><g fill="#8a8f9a">${[[-20,4,16],[0,-6,20],[20,4,16],[0,10,14]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}"/>`).join("")}</g><path d="M-8 0 l5 2 M8 0 l-5 2" stroke="#1a0507" stroke-width="2"/><path d="M-6 10 q6 -5 12 0" stroke="#1a0507" stroke-width="1.8" fill="none"/>${[-14,0,14].map(d=>`<path class="stink" d="M${d} 26 v8" stroke="#8a8f9a" stroke-width="2"/>`).join("")}</g></g>`;
+const copycat=(x,y,o={})=>sp(x,y,{color:"#c084ff",skin:"#d9b8ff",hair:"#7a3ab8",...o});
+const introWords=()=>`<g class="breathe"><text class="bt" x="180" y="50" text-anchor="middle" font-size="15" fill="#ffe58a">I WILL WAKE UP</text><text class="bt" x="180" y="70" text-anchor="middle" font-size="15" fill="#ffe58a">IN THE SPIDER VERSE</text></g>`;
+STORY.intention={
+ 1:{title:"The Intention Method",tip:"Your intention is glowing in the sky.",start:"wake",beats:{
+  wake:{where:"Glowing words",text:"You open your eyes, and the first thing you see is words. Glowing letters, floating in the red sky: I WILL WAKE UP IN THE SPIDER VERSE. Your intention came with you. And it worked.",
+   scene:()=>stage(introWords()+sp(160,168,{mood:"scared"})+bubble(190,96,"it worked?!",76),"Your intention glowing in the red sky"),
+   ch:[{label:"Read it out loud",say:"You read it out loud. The letters glow brighter, like they're proud of you.",go:()=>scare(-5),to:"legs"},
+       {label:"Touch the letters",say:"You reach up and touch a letter. It's warm. It giggles. Then all the letters shuffle around into new words: COUNT YOUR LEGS.",to:"legs"}]},
+  legs:{where:"Count your legs",text:"The glowing letters rearrange themselves into new words: COUNT YOUR LEGS. You look down.",
+   scene:()=>stage(`<text class="bt breathe" x="180" y="56" text-anchor="middle" font-size="16" fill="#ffe58a">COUNT YOUR LEGS</text>`+sp(160,168,{mood:"scared"}),"Glowing words: count your legs"),
+   ch:[{label:"Count them",game:{how:"Tap each leg to count it.",run:cb=>legGame("",["one...","two...","three...","four...","five...","six...","seven...","EIGHT?!"],cb)},after:()=>({say:"Eight. A spider body, with your own head on top. The letters spell out: TOLD YOU."}),to:"thoughts"},
+       {label:"Look away",say:"You look away. The letters follow you and get bigger: COUNT. YOUR. LEGS. Fine. Eight. You have eight legs.",go:()=>scare(4),to:"thoughts"}]},
+  thoughts:{where:"Old thoughts",scary:1,text:"Gray clouds drift in from everywhere. Each one holds an old thought from your real life: HOMEWORK. CHORES. BEDTIME. They're trying to pull you back home early. And behind them, shapes with lots of legs are crawling closer.",
+   scene:()=>stage(worryCloud(80,70,.7)+worryCloud(280,60,.6)+sp(160,168,{mood:"scared"})+`<g class="creep">${shadowSp(300,170,{scale:.8})}</g>`,"Gray thought clouds and crawling shapes"),
+   ch:[{label:"Swat the old thoughts away",game:{how:"Tap the gray thoughts! Let the red ones in.",run:cb=>guardGame(cb)},after:r=>{if(r.ok)S.items.focus=1;return {say:r.ok?"You swat away every old thought. Poof. Poof. Poof. Your head is clear. The crawling shapes turn out to be spider-people who just wanted to read the glowing words.":"A few old thoughts sneak in. For a second you smell your own kitchen. Then it's gone, and the crawling shapes are right next to you... reading the glowing words."}},to:"mo"},
+       {label:"Hold on to your intention",say:"You squeeze your eyes shut and think it as hard as you can: I am IN the Spider Verse. The gray clouds fade. The shapes stop, confused.",go:()=>scare(-5),to:"mo"}]},
+  mo:{where:"A lantern",enter:()=>{if(!S.pals.length)addPal()},
+   text:()=>`A lantern bobs out of the dark. "You came in on an intention, huh? A strong one, too. I can read it from all the way over there. I'm ${S.pals[0]}." They lean in close. ${RULES}`,
+   scene:()=>stage(introWords()+sp(110,168,{mood:"scared"})+pal(220,168,{flip:true})+lantern(256,128),"A spider-person with a lantern under your glowing words"),
+   ch:[{label:"Ask about the glowing words",say:()=>`"Will the words stay forever?" "Intentions stick around until they come true," says ${S.pals[0]}. "Yours already did. So... we'll see." Then the lantern walks away.`},
+       {label:"Say thank you",say:()=>`"Thanks," you say. "Don't thank me yet," says ${S.pals[0]}, and disappears into the red dark.`}]}},
+  end:say=>({where:"Your first night",text:say+" You find a rock to sleep on. Above you, your intention glows like a nightlight. Every time you close your eyes, an old thought tries to sneak in. You don't let it.",
+   scene:stage(home()+introWords()+sp(64,160,{mood:"sleep",scale:.9})+eyePair(250,176,"#ffd23f",1,"lurk",.3),"You asleep under your glowing intention"),
+   log:"Shifted with the Intention method. "+(S.items.focus?"Swatted away every old thought. ":"")+"Met Mo."})},
+ 2:{title:"The Worry Cloud",tip:"A gray cloud is following you.",start:"cloud",beats:{
+  cloud:{where:"Your rock",scary:1,text:"You wake up to gray drizzle. A big gray cloud is hanging over your rock, made of every old-life thought you swatted away. \"Did you finish your homework?\" it rumbles. \"You're going to be LATE.\" It's a Worry Cloud. And it's following you.",
+   scene:()=>homeScene(worryCloud(200,60,1.2)+bubble(110,110,"go AWAY",76),{mood:"scared"}),
+   ch:[{label:"Run from it",say:"You run. It drizzles after you. Worry Clouds are very good at following.",go:()=>scare(4),to:"face"},
+       {label:"Talk to it",say:"\"Why are you following me?\" \"Because you FORGOT us,\" it rumbles. \"Nobody forgets about worries.\"",to:"face"}]},
+  face:{where:"Spider Town",text:"The Worry Cloud gets bigger and bigger. Every worry you think about feeds it. Your glowing intention flickers above your head. Maybe if you focus on it hard enough...",
+   scene:()=>stage(town()+worryCloud(220,60,1.6)+introWords().replace('y="50"','y="36"').replace('y="70"','y="54"')+sp(110,168,{mood:"determined"}),"The Worry Cloud over Spider Town"),
+   ch:[{label:"Focus on your intention",game:{how:"Keep your finger on the glowing intention!",run:cb=>orbGame(cb)},after:r=>({say:r.ok?"Your intention glows so bright the Worry Cloud squints. It shrinks, and shrinks, until it's a little gray puff the size of a muffin.":"Your focus slips a few times, but the Worry Cloud still shrinks. Not all the way. It's the size of a backpack now. A grumpy backpack."}),to:"small"},
+       {label:"Tell it every worry, one at a time",say:"You tell it every worry, out loud, one at a time. Saying them makes them smaller. The cloud shrinks with every one, until it's a little gray puff.",to:"small"}]},
+  small:{where:"A small worry",text:"The little Worry Cloud floats next to you, drizzling a tiny bit. \"I'm not bad,\" it sniffs. \"I'm just... a lot sometimes.\"",
+   scene:()=>stage(town()+worryCloud(220,110,.5)+sp(140,168,{mood:"happy"}),"A tiny worry cloud"),
+   ch:[{label:"\"You can stay if you stay small\"",say:"The tiny cloud bobs happily. It makes a tiny rainbow."},
+       {label:"Blow it away gently",say:"You blow it away, gently. It drifts off toward the hill, waving."}]}},
+  end:say=>({where:"Night 2 is over",text:say+" You fall asleep under your glowing intention. It's a little dimmer tonight.",scene:homeScene(introWords(),{mood:"sleep"}),log:"Shrank the Worry Cloud with my intention."})},
+ 3:{title:"A New Intention",tip:"Your intention is fading.",start:"fade",beats:{
+  fade:{where:"Your rock",text:"Your glowing intention is fading. Letter by letter. It came true, so its job is done. As the last letters flicker, a tiny voice from them says: \"Set a new one. Quick!\"",
+   scene:()=>homeScene(`<g opacity=".4">${introWords()}</g>`,{mood:"scared"}),
+   ch:[{label:"\"I will make friends here\"",say:"You think it with your whole heart. The letters light up again: I WILL MAKE FRIENDS HERE. Two spider-people knock on your web that very minute.",go:()=>{addPal();addPal()},to:"born"},
+       {label:"\"I will be brave\"",say:"You think it with your whole heart. The letters light up again: I WILL BE BRAVE. Your legs stop shaking. All eight.",go:()=>scare(-25),to:"born"},
+       {label:"\"I will find the golden fly\"",say:"You think it with your whole heart. The letters light up again: I WILL FIND THE GOLDEN FLY. Something buzzes. A golden fly lands right on your nose.",go:()=>gainLife("Your intention found the golden fly!"),to:"born"}]},
+  born:{where:"A new friend",text:"The new glowing words fold up, smaller and smaller, until they're a tiny glowing star with eyes. It blinks at you. It's your intention, and now it's alive. It needs a name.",
+   scene:()=>homeScene(glimmer(220,100,1.2),{mood:"happy"}),
+   ch:nameCh(["Glimmer","Wish","Sparky"],"star","intentName",n=>`"${n}," you say. ${n} glows so bright your whole web lights up.`)}},
+  end:say=>({where:"Night 3 is over",text:say+` ${S.intentName} lives with you now. Every night before you sleep, ${S.intentName} glows with whatever you hope for tomorrow.`,scene:homeScene("",{mood:"sleep"}),log:`Set a new intention. It turned into ${S.intentName}.`})}
+};
+STORY.pretend={
+ 1:{title:"The Pretend Method",tip:"Everyone seems to know you.",start:"wake",beats:{
+  wake:{where:"Your web?",text:"You wake up in a web. YOUR web. It already has your stuff in it. A spider-person walks by and waves. \"Morning! Want your usual cold fly?\" You pretended so hard that you were already here... the Spider Verse believed you.",
+   scene:()=>stage(home().replace('home (a rock)','')+web(63,124,40)+sp(150,168,{mood:"scared"})+pal(260,168,{flip:true,wave:true})+bubble(200,96,"morning!",70),"A neighbor waving good morning"),
+   ch:[{label:"\"Morning! Yes please!\"",say:"\"Yes please!\" you say, like you've said it a thousand times. They toss you a cold fly. You catch it with a leg. A LEG.",go:()=>hungry(8),to:"legs"},
+       {label:"\"Uh... who are you?\"",say:"\"Ha! Good one,\" they laugh, and walk off. You look down at the leg you were waving with. It's hairy. And there are seven more.",to:"legs"}]},
+  legs:{where:"Wait a second",text:"You're waving at your neighbors with a hairy leg. You have a lot of hairy legs.",
+   scene:()=>stage(sp(160,168,{mood:"scared",wave:true})+bubble(190,90,"how many?!",80),"You, waving with a spider leg"),
+   ch:[{label:"Count them",game:{how:"Tap each leg to count it.",run:cb=>legGame("",["one...","two...","three...","four...","five...","six...","seven...","EIGHT?!"],cb)},after:()=>({say:"Eight. You really are a spider-person. You pretended so well it came true."}),to:"natural"},
+       {label:"Act like it's normal",say:"You act like having eight legs is totally normal. Inside you are screaming a little.",go:()=>scare(4),to:"natural"}]},
+  natural:{where:"Act natural",text:"Spider-people keep coming by to say hi. They ask you questions like you've lived here forever. You can't let them figure out you're new. Keep pretending!",
+   scene:()=>stage(town()+sp(110,168,{mood:"determined"})+pal(220,168,{flip:true})+pal2(290,168,{flip:true,scale:.85})+bubble(180,90,"right, neighbor?",110),"Neighbors asking you questions"),
+   ch:[{label:"Answer like a local",game:{how:"Pick what a spider-person would say!",run:cb=>quizGame(5,cb)},after:r=>{if(r.ok)S.items.actor=1;return {say:r.ok?"You answer every question like a real local. Nobody suspects a thing. One neighbor even asks YOU for directions.":"You slip up once or twice (\"pizza?\"), but everyone just thinks you're being funny."}},to:"mo"},
+       {label:"Just nod a lot",say:"You nod at everything. \"Mm-hm. Yep. Totally.\" It works surprisingly well.",to:"mo"}]},
+  mo:{where:"A lantern",enter:()=>{if(!S.pals.length)addPal()},
+   text:()=>`A spider-person with a lantern squints at you. "Wait. You're NEW. Nobody else noticed? You're a really good pretender. I'm ${S.pals[0]}." They lean in close. ${RULES}`,
+   scene:()=>stage(sp(110,168,{mood:"scared"})+pal(220,168,{flip:true})+lantern(256,128)+bubble(150,60,"you're NEW!",90),"A spider-person with a lantern"),
+   ch:[{label:"\"Please don't tell anyone\"",say:()=>`"Your secret's safe," says ${S.pals[0]}, and winks. Then the lantern walks away.`},
+       {label:"Say thank you",say:()=>`"Thanks," you say. "Don't thank me yet," says ${S.pals[0]}, and disappears into the red dark.`}]}},
+  end:say=>({where:"Your first night",text:say+" You sleep in your web, the one that was already yours. It's surprisingly comfy. You pretend you've slept here a thousand times. Soon it's true.",
+   scene:stage(home()+web(63,124,40)+sp(64,150,{mood:"sleep",scale:.8}),"You asleep in your web"),
+   log:"Shifted with the Pretend method. Everyone already knew me. "+(S.items.actor?"Nobody figured out I was new. ":"")+"Met Mo."})},
+ 2:{title:"The Big Show",tip:"The Spider Town theater needs an actor.",start:"show",beats:{
+  show:{where:"The Spider Town theater",text:"A poster is stuck to your web: THE BIG SHOW. TONIGHT. STARRING... the name is blank. The director, a very dramatic spider-person in a beret, points at you. \"YOU. You're the best pretender in town. Everyone says so.\"",
+   scene:()=>stage(town()+`<rect x="150" y="60" width="70" height="50" fill="#f4e9e4"/><text class="bt" x="185" y="82" text-anchor="middle" font-size="10" fill="#1a0507">THE BIG SHOW</text><text class="bt" x="185" y="98" text-anchor="middle" font-size="8" fill="#e2483d">starring ???</text>`+sp(100,168,{mood:"scared"})+pal2(270,168,{flip:true}),"A poster for the big show"),
+   ch:[{label:"\"I'll do it!\"",say:"\"I'll do it!\" The director faints with joy, then gets right back up.",to:"set"},
+       {label:"\"Me? Really?\"",say:"\"YES you,\" says the director. \"Now go build the set. The set builder quit.\"",go:()=>scare(4),to:"set"}]},
+  set:{where:"Backstage",text:"The stage is empty. No scenery at all. The show starts in ten minutes. The director hands you a pile of props. \"Make it look like... the Spider Verse!\"",
+   scene:()=>stage(`<rect x="20" y="60" width="320" height="130" fill="#3a1418" stroke="#7a1a24" stroke-width="4"/>`+sp(180,168,{mood:"determined"}),"An empty stage"),
+   ch:[{label:"Build the set",game:{how:"Drag each prop onto its shadow!",run:cb=>buildGame(cb)},after:r=>({say:r.ok?"Moon, web, porta potty, snake, zombie... and you in the middle. When the curtain opens, the crowd gasps. It looks just like the Spider Verse. Because it IS the Spider Verse.":"You only get some of the props up before the curtain opens. The crowd thinks the empty spots are \"modern art.\" They love it."}),to:"bow"},
+       {label:"Pretend the props are there",say:"You don't use any props. You just pretend so hard that the crowd sees them anyway. A red moon. A web. A snake. Everyone claps.",to:"bow"}]},
+  bow:{where:"Curtain call",text:"The show is a huge hit. Everyone stands up and cheers with all their legs. That's a LOT of cheering. The director is crying into the beret.",
+   scene:()=>stage(town()+confetti()+sp(160,168,{mood:"happy",wave:true})+pal(80,168)+pal2(270,168,{flip:true}),"A standing ovation"),
+   ch:[{label:"Take a bow",say:"You bow with all eight legs. The crowd goes even wilder.",go:()=>{scare(-10);addPal()}},
+       {label:"Bow to the director",say:"You point at the director and bow to them. The director faints again. Happily.",go:()=>scare(-10)}]}},
+  end:say=>({where:"Night 2 is over",text:say+" You fall asleep still smiling. In the very back row, though, you noticed someone who looked a lot like you.",scene:homeScene(copycat(300,172,{scale:.6}),{mood:"sleep"}),log:"Starred in the Big Show."})},
+ 3:{title:"Who's Pretending?",tip:"There are two of you in town.",start:"two",beats:{
+  two:{where:"Spider Town",scary:1,safe:1,text:"Everyone in town is confused. \"You were just at the fridge,\" says one. \"No, you were at the hat shop,\" says another. Then you see it: another YOU. Same face, same hair. Purple legs. It's a Copycat spider, pretending to be you.",
+   scene:()=>stage(town()+sp(110,168,{mood:"scared"})+copycat(250,168,{flip:true,mood:"happy"})+bubble(190,90,"hi, me!",60),"A copycat spider that looks just like you"),
+   ch:[{label:"Prove you're the real you",game:{how:"Pick what the REAL spider-person would say!",run:cb=>quizGame(5,cb)},after:r=>({say:r.ok?"You answer every question perfectly. The Copycat gets one wrong (\"pizza?\") and everyone gasps. The Copycat turns red, then purple again, then bursts into tears.":"You both get some wrong. Nobody can tell you apart. Then the Copycat starts crying, and you realize: it doesn't want to BE you. It just wants a friend."}),to:"why"},
+       {label:"Ask why it's copying you",say:"\"Why are you pretending to be me?\" The Copycat's lip wobbles. Then it starts crying.",to:"why"}]},
+  why:{where:"The Copycat",text:"\"I'm a Copycat,\" it sniffs. \"I can only be other people. I've never been ME. But you pretend SO well... I thought if I copied you, I'd find out who I am.\"",
+   scene:()=>stage(town()+sp(130,168,{mood:"happy"})+copycat(220,168,{flip:true,mood:"scared"}),"The Copycat, sad"),
+   ch:[{label:"\"Let's pretend you're you\"",say:"\"Let's pretend you're YOU,\" you say. The Copycat tries it. Its hair turns bright purple. Its face changes to its very own face. It gasps. \"Is this me?\"",go:()=>scare(-8)},
+       {label:"\"You can be my sidekick\"",say:"\"You can be my sidekick until you figure it out.\" The Copycat does a happy flip. Its face changes, just a little, into its very own.",go:()=>scare(-8)}]}},
+  end:say=>({where:"Night 3 is over",text:say+" The Copycat follows you home. It wants a name of its own. You'll pick one tomorrow... actually, it can't wait.",scene:homeScene(copycat(300,172,{scale:.7}),{mood:"happy"}),log:"Met a Copycat who was pretending to be me."}),
+  after:1}
+};
+// the copycat picks a name right away (name choice at the end of night 3)
+STORY.pretend[3].beats.why.ch.forEach(c=>c.to="name");
+STORY.pretend[3].beats.name={where:"A name of its own",text:"The Copycat wants a name. Its very own name, not yours.",scene:()=>stage(town()+confetti()+sp(130,168,{mood:"happy"})+copycat(220,168,{flip:true,mood:"happy"}),"The Copycat, happy"),
+  ch:nameCh(["Mimi","Echo","Twinkle"],"talk","copyName",n=>`"${n}," you say. ${n} says it back, three times, trying it on. It fits perfectly.`)};
+STORY.pretend[3].end=say=>({where:"Night 3 is over",text:say+` ${S.copyName} lives with you now. Sometimes ${S.copyName} still copies you, but only to make you laugh.`,scene:homeScene("",{mood:"happy"}),log:`Helped a Copycat find out who it is. Named it ${S.copyName}.`});
+
+/* ---------- the final boss: the Ghost Spider, on your very last night ---------- */
+// He's a ghost, so normal hits pass right through him. Beat him in 3 phases, and he shoots up into the sky.
+// Lose, and you go back 50 nights.
+const BOSS_BACK=50,BOSS_HP=9,BOSS_COURAGE=5;
+const BOSS_HOW=[
+  ["Tap 3 glowing moonbeams to charge your lantern. When it flashes, the Ghost Spider turns SOLID for a moment. Tap him then!","Tap the purple ghost-web blobs before they hit you. Tapping him while he's see-through goes right through him.","Hit him 3 times to reach phase 2."],
+  ["He split into three! Charge your lantern with 3 moonbeams again. When it flashes, the REAL one's eyes glow red. Tap that one.","Tapping a fake makes it explode into blobs. Keep popping the blobs.","Hit the real one 3 times to reach phase 3."],
+  ["He turned invisible! Press and hold to shine your light around in the dark. When he's in your light, LET GO to pounce.","Letting go when he's not in the light misses. Keep popping the blobs (just tap them).","Pounce on him 3 times to beat him for good."]];
+const BOSS_PHASE=["Light him up","He split into three!","He vanished!"];
+function ghostSpider(o={}){const eye=o.red?"#ff2a2a":"#1a0f2a";
+  return `<g opacity="${o.solid?1:.4}"><g opacity=".3"><circle class="glow" r="58" fill="${o.solid?"#ffffff":"#9fe0ff"}"/></g>
+  <g stroke="${o.solid?"#9fb8d8":"#cfe8ff"}" stroke-width="4" fill="none" stroke-linecap="round">${[-1,1].map(d=>[[-14,-6,-40,-26,-58,8],[-16,2,-46,-6,-62,24],[-14,8,-38,12,-50,36],[-8,12,-20,22,-26,42]].map(a=>`<path d="M${a[0]*d} ${a[1]} Q${a[2]*d} ${a[3]} ${a[4]*d} ${a[5]}"/>`).join("")).join("")}</g>
+  <path d="M-30 4 Q-30 -22 0 -24 Q30 -22 30 4 L26 22 L18 14 L10 24 L0 15 L-10 24 L-18 14 L-26 22Z" fill="#eef5ff" stroke="#9fe0ff" stroke-width="2"/>
+  <circle cy="-40" r="20" fill="#f4f8ff" stroke="#9fe0ff" stroke-width="2"/><ellipse cx="-7" cy="-42" rx="5" ry="7" fill="${eye}"/><ellipse cx="7" cy="-42" rx="5" ry="7" fill="${eye}"/>
+  ${o.red?`<g opacity=".55"><circle cx="-7" cy="-42" r="10" fill="#ff2a2a"/><circle cx="7" cy="-42" r="10" fill="#ff2a2a"/></g>`:""}<ellipse cy="-28" rx="4" ry="5" fill="#1a0f2a"/></g>`}
+function bossFight(then,onPhase){const k=1+Math.min(.6,(S.bossTries||0)*.15),P=[180,186];
+  let hp=BOSS_HP,cour=BOSS_COURAGE,phase=1,charge=0,solidUntil=0,live=true,raf,prev=performance.now(),t0=prev,pause=0,waiting=false,rising=false,beam=null,shining=false,lastHit=0,popped=false;
+  let G=[{x:180,y:80,real:1}],orbs=[],blobs=[],nextOrb=prev+500,nextBlob=prev+2600*k,id=0;
+  $("stage").innerHTML=stage(`<rect width="360" height="220" fill="#000" opacity=".35"/><g id="bo"></g><g id="bg"></g><g id="bm"></g><g id="bb"></g>`+lantern(214,176)+sp(180,190,{scale:.55,mood:"determined"})+
+    `<g id="ch"></g><rect id="fl" width="360" height="220" fill="#fff" opacity="0" pointer-events="none"/><g id="wait" visibility="hidden" pointer-events="none"><rect width="360" height="220" fill="#000" opacity=".72"/><text id="w1" class="bt" x="180" y="96" text-anchor="middle" font-size="20" fill="#ffd23f"></text><text class="bt" x="180" y="126" text-anchor="middle" font-size="13" fill="#f4e9e4">New rules! Read them below,</text><text class="bt" x="180" y="146" text-anchor="middle" font-size="13" fill="#f4e9e4">then tap Continue.</text></g><text id="ban" class="bt" x="180" y="122" text-anchor="middle" font-size="19" fill="#ffd23f"></text>`+hud(false),"Boss fight with the Ghost Spider",true,{fear:30});
+  const upd=()=>{const t=$("mt");if(t)t.textContent=`Phase ${phase}/3 · Ghost ${hp}/${BOSS_HP} · you ${"●".repeat(cour)}${"○".repeat(BOSS_COURAGE-cour)}`;
+    const c=$("ch");if(c)c.innerHTML=phase<3?[0,1,2].map(i=>`<circle cx="${236+i*12}" cy="196" r="4.5" fill="${i<charge?"#ffd23f":"#3a2a10"}" stroke="#ffd23f"/>`).join(""):""};
+  const flashW=(c,o)=>{const f=$("fl");if(!f)return;f.setAttribute("fill",c);f.setAttribute("opacity",o);setTimeout(()=>{const g=$("fl");if(g)g.setAttribute("opacity",0)},160)};
+  const finish=ok=>{if(!live)return;live=false;cancelAnimationFrame(raf);MINI=null;setTimeout(()=>then({ok}),ok?1200:1400)};
+  const banner=(txt,ms)=>{const b=$("ban");if(b)b.textContent=txt;pause=performance.now()+ms};
+  const nextPhase=(n,silent)=>{phase=n;solidUntil=0;charge=0;orbs=[];blobs=[];$("bo").innerHTML="";$("bb").innerHTML="";
+    if(n===2){const r=rnd(0,2);G=[0,1,2].map(i=>({x:80+i*100,y:80,real:i===r?1:0}))}else G=[{x:180,y:80,real:1}];
+    $("bg").innerHTML="";upd();
+    if(silent){banner(`PHASE ${n}: ${BOSS_PHASE[n-1].toUpperCase()}`,1500);if(onPhase)onPhase(n);return}
+    waiting=true;shining=false;beam=null;const w=$("wait"),w1=$("w1");if(w1)w1.textContent=`PHASE ${n}: ${BOSS_PHASE[n-1].toUpperCase()}`;if(w)w.setAttribute("visibility","visible");
+    if(onPhase)onPhase(n,resume)};
+  const resume=()=>{const w=$("wait");if(w)w.setAttribute("visibility","hidden");const seq=["3","2","1","GO!"];let i=0;
+    const step=()=>{if(!live)return;const b=$("ban");if(i<seq.length){if(b){b.textContent=seq[i];b.setAttribute("font-size",i<3?40:30)}i++;setTimeout(step,600);return}
+      if(b){b.textContent="";b.setAttribute("font-size",19)}const t=performance.now();nextBlob=t+1500;nextOrb=t+300;waiting=false};step()};
+  const hit=now=>{if(now-lastHit<350)return;lastHit=now;hp--;sting();flashW("#fff",.5);fb(pick(["HIT!","BONK!","he SHRIEKS!","got him!"]));upd();
+    if(hp<=0){rising=true;solidUntil=now+99999;blobs=[];$("bb").innerHTML="";fb("he's shooting up into the sky!");return}
+    if(hp===6)return nextPhase(2);if(hp===3)return nextPhase(3);
+    solidUntil=0;fb("got him! charge your lantern again");if(phase===2){const r=rnd(0,2);G.forEach((g,i)=>g.real=i===r?1:0)}};
+  const throwBlob=(g,now)=>{const dx=P[0]-g.x,dy=P[1]-g.y,d=Math.hypot(dx,dy)||1,v=(58+phase*14)/k;blobs.push({id:id++,x:g.x,y:g.y-10,vx:dx/d*v,vy:dy/d*v})};
+  const drawG=now=>{const sol=now<solidUntil||phase===3;$("bg").innerHTML=G.map(g=>`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(.85)">${ghostSpider({solid:sol,red:sol&&phase===2&&g.real})}</g>`).join("")};
+  const tick=now=>{if(!live)return;const dt=Math.min(.05,(now-prev)/1000);prev=now;const sol=now<solidUntil;
+    if(rising){const g=G[0];g.y-=330*dt;$("bg").innerHTML=`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) scale(.85)">${ghostSpider({solid:1})}</g>`+
+        [1,2,3,4,5].map(i=>`<circle cx="${g.x+(Math.random()-.5)*16}" cy="${g.y+40+i*16}" r="${6-i}" fill="#cfe8ff" opacity="${(.6-i*.1).toFixed(2)}"/>`).join("");
+      if(g.y<-110){$("bg").innerHTML=`<g class="pop"><path d="M${g.x} 18 l5 12 l13 1 l-10 8 l4 13 l-12 -7 l-12 7 l4 -13 l-10 -8 l13 -1z" fill="#fff8c4"/></g>`;fb("a new star in the red sky");return finish(true)}
+      raf=requestAnimationFrame(tick);return}
+    if(waiting){drawG(now);raf=requestAnimationFrame(tick);return}
+    if(pause){if(now<pause){drawG(now);raf=requestAnimationFrame(tick);return}pause=0;const b=$("ban");if(b)b.textContent=""}
+    const sp2=phase===3?1.35:1,tt=(now-t0)/1000*(sol?.45:sp2);
+    G.forEach((g,i)=>{g.x=180+Math.sin(tt*.8+i*2.1)*(phase===2?36:100)+(phase===2?(i-1)*92:0);g.y=100+Math.sin(tt*1.3+i)*18});
+    // moonbeams (phases 1 and 2)
+    if(phase<3){if(now>nextOrb&&orbs.length<3&&!sol){orbs.push({id:id++,x:rnd(30,330),y:rnd(36,150),born:now});nextOrb=now+rnd(700,1200)}
+      orbs=orbs.filter(o=>now-o.born<4800*k);
+      $("bo").innerHTML=orbs.map(o=>`<g transform="translate(${o.x} ${o.y})"><g opacity=".5"><circle class="glow" r="16" fill="#fff4b0"/></g><circle r="8" fill="#fff8d0" stroke="#ffd23f" stroke-width="2"/></g>`).join("")}
+    // ghost-web blobs
+    if(now>nextBlob){const shooters=phase===2?G:[G[0]];throwBlob(pick(shooters),now);nextBlob=now+(2500-phase*420)*k}
+    blobs=blobs.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.hypot(b.x-P[0],b.y-P[1])<18){cour--;flashW("#e2483d",.45);fb("a ghost-web blob got you!");upd();if(cour<=0){fb("he's too strong... for now");finish(false)}return false}return true});
+    $("bb").innerHTML=blobs.map(b=>`<g transform="translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})"><circle r="11" fill="#a77bff" opacity=".85"/><path d="M-6 -2 q3 -5 6 0 q3 5 6 0" stroke="#e9dcff" stroke-width="1.5" fill="none"/></g>`).join("");
+    // phase 3: darkness everywhere except your light
+    if(phase===3)$("bm").innerHTML=`<defs><mask id="bmask"><rect width="360" height="220" fill="white"/>${shining&&beam?`<circle cx="${beam[0]}" cy="${beam[1]}" r="46" fill="black"/>`:""}</mask></defs><rect width="360" height="220" fill="#000" opacity=".965" mask="url(#bmask)"/>${shining&&beam?`<circle cx="${beam[0]}" cy="${beam[1]}" r="46" fill="none" stroke="#ffd23f" stroke-width="2" opacity=".6"/>`:""}`;
+    else $("bm").innerHTML="";
+    drawG(now);
+    raf=requestAnimationFrame(tick)};
+  const popAt=(x,y)=>{let hitB=false;blobs=blobs.filter(b=>{if(Math.hypot(b.x-x,b.y-y)<22){hitB=true;return false}return true});if(hitB)fb(pick(["pop!","splat!","blocked!"]));return hitB};
+  MINI={down(x,y){if(!live||rising||pause||waiting)return;const now=performance.now();popped=popAt(x,y);
+      if(phase===3){shining=true;beam=[x,y];return}
+      if(popped)return;
+      const oi=orbs.findIndex(o=>Math.hypot(o.x-x,o.y-y)<22);
+      if(oi>=0){orbs.splice(oi,1);charge++;if(charge>=3){charge=0;solidUntil=now+2700*k;flashW("#fff8c4",.8);fb("FLASH! he's SOLID! tap him!")}else fb(`moonbeam ${charge}/3`);upd();return}
+      const g=G.find(g=>Math.hypot(g.x-x,g.y-15-y)<44);if(!g)return;
+      if(now>=solidUntil){fb("your leg goes right through him! he's a ghost");return}
+      if(g.real)hit(now);else{fb("a fake! it explodes!");for(let i=0;i<2;i++)throwBlob({x:g.x+(i?16:-16),y:g.y},now);solidUntil=0}},
+    move(x,y){if(phase===3&&shining)beam=[x,y]},
+    up(){if(phase!==3||!shining||!live||rising||waiting)return;shining=false;const g=G[0],b=beam;beam=null;
+      if(b&&Math.hypot(g.x-b[0],g.y-15-b[1])<48){fb("POUNCE!");hit(performance.now())}else if(!popped)fb("missed... he's somewhere in the dark")},
+    stop(){live=false;cancelAnimationFrame(raf)}};
+  upd();banner("PHASE 1: LIGHT HIM UP",1800);raf=requestAnimationFrame(tick);
+}
+function bossScene(extra=""){return stage(home()+`<g transform="translate(250 84) scale(.95)"><g class="float">${ghostSpider()}</g></g>`+extra,"The Ghost Spider rising over your home",true,{fear:60})}
+function bossNight(){if(S.dead)return;stopMini();SCRIPT=null;CUR_DANGER=false;S.day=total();S.weather="calm";S.tonight=[];render();
+  $("game").hidden=false;$("sDay").textContent=`Night ${S.day} · The very last night`;
+  $("stage").innerHTML=bossScene(sp(110,168,{mood:"scared"})+bubble(40,92,"what IS that?!",110));
+  $("sWhere").textContent="The Ghost Spider";
+  $("sText").textContent=(S.bossTries?`You made it back to your last night. The ground cracks open, and he rises out of it again. "Back for more?" moans the Ghost Spider. `:
+    "It's your very last night. Tomorrow you go home. Then the red moon flickers, the ground cracks open, and something HUGE floats out of it. A spider, see-through and glowing pale blue. A GHOST SPIDER. ")+
+    "\"Nobody leaves the Spider Verse,\" he moans, \"without beating ME.\" You try to bonk him. Your leg goes right through him. He's a ghost. Normal hits won't work.";
+  const box=$("choices");box.className="choices";box.innerHTML="";
+  const b=document.createElement("button");b.id="bossBtn";b.style.gridColumn="1/-1";b.innerHTML=icon("bonk")+"<span>Face the Ghost Spider</span>";b.onclick=bossHowTo;box.appendChild(b);
+  sting();window.scrollTo({top:0,behavior:"smooth"})}
+function bossHowTo(){$("sWhere").textContent="How to beat the Ghost Spider";
+  $("sText").innerHTML=`<span class="howlbl">Phase 1 of 3: ${BOSS_PHASE[0]}</span>${howTo(BOSS_HOW[0])}<p class="note" style="margin-top:10px">You have ${BOSS_COURAGE} courage (the dots at the top). Each blob that hits you takes one. Run out, and he wins: you go back ${BOSS_BACK} nights and have to survive all the way to the end again. The rules change in each phase, and you'll see them here when they do.</p>`;
+  const box=$("choices");box.innerHTML="";const b=document.createElement("button");b.id="bossStart";b.className="big";b.style.gridColumn="1/-1";b.textContent="Start the fight";
+  b.onclick=()=>{box.innerHTML="";try{$("stage").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}startBed("chimes");
+    countIn(()=>bossFight(bossDone,(n,resume)=>{$("sWhere").textContent=`Phase ${n} of 3: ${BOSS_PHASE[n-1]}`;$("sText").innerHTML=`<span class="howlbl">New rules!</span>`+howTo(BOSS_HOW[n-1]);
+      if(!resume)return;const bx=$("choices");bx.innerHTML="";const c=document.createElement("button");c.id="bossNext";c.className="big";c.style.gridColumn="1/-1";c.textContent=`Continue to phase ${n}`;
+      c.onclick=()=>{bx.innerHTML="";try{$("stage").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}resume()};bx.appendChild(c);try{$("sText").scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}))};
+  box.appendChild(b);b.focus()}
+function bossDone(r){stopBed();const box=$("choices");box.innerHTML="";const b=document.createElement("button");b.className="big";b.style.gridColumn="1/-1";
+  if(r.ok){S.bossBeaten=1;S.log.push({d:S.day,t:"Beat the Ghost Spider. He shot up into the sky and became a star."});
+    $("stage").innerHTML=stage(home()+`<g class="pop"><path d="M250 26 l5 12 l13 1 l-10 8 l4 13 l-12 -7 l-12 7 l4 -13 l-10 -8 l13 -1z" fill="#fff8c4"/></g>`+confetti()+sp(150,168,{mood:"happy",wave:true})+pal(230,168,{flip:true,wave:true,scale:.85})+bubble(60,90,"we did it!!",86),"A new star in the red sky");
+    $("sWhere").textContent="You beat the Ghost Spider!";
+    $("sText").textContent="With one last pounce, the Ghost Spider lets out a shriek so loud the porta potties rattle. Then he SHOOTS straight up into the sky like a firework, higher and higher, until he's just a tiny glowing dot. Then he's a star. The first new star in the red sky in a thousand years. Everyone in Spider Town cheers. It's time to go home.";
+    b.id="homeBtn";b.textContent="Go home";b.onclick=finish}
+  else{S.bossTries=(S.bossTries||0)+1;const back=Math.min(BOSS_BACK,S.day-2);S.day-=back;S.log.push({d:S.day,t:`Lost to the Ghost Spider. Sent back ${back} nights.`});save();
+    $("stage").innerHTML=bossScene(sp(110,168,{mood:"scared"})+bubble(200,30,"HA HA HAAA",88));
+    $("sWhere").textContent="The Ghost Spider wins";
+    $("sText").textContent=`The Ghost Spider laughs a long, echoing laugh. The red sky starts to spin. Backward. Nights rush past you in reverse... and when it stops, you're on your rock. It's night ${S.day}. ${back} nights ago. You'll have to survive all the way to the end again, and then face him again. He'll be waiting. (It gets a little easier each time.)`;
+    b.id="againBossBtn";b.textContent="Keep surviving";b.onclick=()=>{flash();startNight();window.scrollTo({top:0,behavior:"smooth"})}}
+  box.appendChild(b);render();if(!r.ok)$("sDay").textContent=`Night ${S.day}`}
+
+/* ---------- dreams: on about 1 in 3 nights you dream before the next night starts ---------- */
+// Every dream glows (purple-pink, or a sick green glow for the spooky ones). Some dreams are of your old home.
+const DREAM_CHANCE=.33;
+function dreamFx(spooky){const a=spooky?"#7fdc6a":"#ff9ad6",b=spooky?"#4a1a6a":"#c9a8ff";
+  return `<defs><radialGradient id="dgl" cx=".5" cy=".5" r=".72"><stop offset=".45" stop-color="${a}" stop-opacity="0"/><stop offset="1" stop-color="${b}" stop-opacity=".8"/></radialGradient></defs>
+  <rect width="360" height="220" fill="${spooky?"#3a6a3a":"#c9a8ff"}" opacity=".14" pointer-events="none"/><rect class="breathe" width="360" height="220" fill="url(#dgl)" pointer-events="none"/>
+  ${Array.from({length:16},(_,i)=>`<circle class="tw" style="animation-delay:${(i*.37%3).toFixed(2)}s" cx="${(i*67+23)%350+5}" cy="${(i*41+11)%210+5}" r="${1+i%3*.6}" fill="${spooky?"#c9ffb0":"#fff4ff"}" pointer-events="none"/>`).join("")}`}
+const dreamStage=(inner,spooky,label,moon=true)=>stage(inner+dreamFx(spooky),label,moon,{fear:spooky?45:0});
+const dreamScare=d=>scare(d>0?Math.min(d,Math.max(0,95-S.fear)):d); // a dream can scare you, but never enough to faint
+const kitchen=()=>`<rect width="360" height="220" fill="#3a3050"/><rect x="250" y="30" width="70" height="56" fill="#8fd0ff" stroke="#2a2440" stroke-width="5"/><circle cx="296" cy="50" r="9" fill="#ffe58a"/><rect y="168" width="360" height="52" fill="#5a4030"/><rect x="50" y="140" width="260" height="14" rx="4" fill="#8a5a3a"/><path d="M70 154 v34 M290 154 v34" stroke="#6a4028" stroke-width="6"/>`;
+const DREAMS=[
+ {id:"dinner",title:"Dinner at home",scene:()=>dreamStage(kitchen()+`<ellipse cx="180" cy="136" rx="26" ry="7" fill="#f4f1ea"/><path d="M160 134 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0" stroke="#ffd23f" stroke-width="2" fill="none"/>`+sp(110,138,{scale:.8})+human(262,140,{})+human(300,144,{}),0,"A dream of dinner at home",false),
+  text:"You're home. At your own kitchen table. Everyone is eating spaghetti, and the sun is shining through the window. A real, yellow sun. You reach for a fork with... a hairy spider leg. Nobody notices. Somebody passes you a plate of cold flies.",
+  ch:[{label:"Eat the spaghetti",go:()=>{dreamScare(-8);return "It tastes like nothing. Dreams are like that. But it's warm, and everyone is laughing, and for a minute you forget you have eight legs."}},
+      {label:"Eat the cold flies",go:()=>{dreamScare(-6);return "Crunchy. Perfect. Everyone at the table stares at you. Then they all start eating flies too. You wake up laughing."}}]},
+ {id:"rocket",title:"The porta potty rocket",scene:()=>dreamStage(`<g transform="rotate(-20 200 140)">${potty(180,0)}<path d="M186 190 l14 30 l14 -30" fill="#ffb84a"/><path d="M192 190 l8 18 l8 -18" fill="#fff4b0"/></g>`+sp(196,110,{scale:.6,mood:"happy",wave:true})+`<g class="speed"><path d="M80 170 h40 M70 190 h50 M90 150 h30" stroke="#fff" stroke-width="2" opacity=".5"/></g>`,0,"A dream of riding a porta potty rocket"),
+  text:"You're riding a porta potty like a rocket ship, blasting up over the Spider Verse. Down below, Spider Town looks like a toy. The red moon is getting closer.",
+  ch:[{label:"Steer to the moon",go:()=>{dreamScare(-8);return "You land on the red moon. It's squishy, like a giant gummy. You bounce for what feels like hours."}},
+      {label:"Wave at Spider Town",go:()=>{dreamScare(-6);return "You wave with all eight legs. Tiny spider-people wave back. A tiny zombie says \"uhhh\" so loud you can hear it from the sky."}}]},
+ {id:"bigfly",title:"The giant fly",scene:()=>dreamStage(`<g transform="translate(230 90) scale(7)">${fly(0,0)}</g>`+sp(110,168,{mood:"scared"})+bubble(40,92,"that's a BIG fly",120),0,"A dream of a fly the size of a house"),
+  text:"A fly the size of a house lands next to you. It looks down with its enormous eyes. \"Hello,\" it says, in a tiny squeaky voice. \"Will you be my friend? Everyone keeps trying to eat me.\"",
+  ch:[{label:"Be its friend",go:()=>{dreamScare(-10);return "You spend the whole dream riding on the giant fly's back. It promises it will never get eaten. You promise not to tell the fridge."}},
+      {label:"Ask if it's cold",go:()=>{dreamScare(-5);return "\"Cold?\" it says. \"I've never been in a FRIDGE.\" It shivers. You decide not to tell it about the fridge."}}]},
+ {id:"school",title:"School, but spiders",scene:()=>dreamStage(`<rect width="360" height="220" fill="#2a3a2a"/><rect x="40" y="24" width="280" height="80" fill="#1a3a22" stroke="#8a5a3a" stroke-width="6"/><text class="bt" x="180" y="60" text-anchor="middle" font-size="14" fill="#f4f1ea">ATTENDANCE</text><text class="bt" x="180" y="84" text-anchor="middle" font-size="12" fill="#f4f1ea">x3</text>`+snakeIdle()+sp(90,168,{mood:"scared"}),0,"A dream of school with a snake teacher",false),
+  text:"You're back at school. Same classroom. Same desk. But the teacher is a 3-headed snake, and it's taking attendance three times at once. All three heads are looking at you.",
+  ch:[{label:"Raise all eight hands",go:()=>{dreamScare(-6);return "\"Here!\" you say, raising all eight legs. The whole class claps. The snake gives you three gold stars. One from each head."}},
+      {label:"Hide under the desk",go:()=>{dreamScare(-4);return "You hide under the desk. Everyone else is already under there. Including the snake. \"Shhh,\" all three heads say."}}]},
+ {id:"pool",title:"The fly pool",scene:()=>dreamStage(`<rect x="20" y="120" width="320" height="80" rx="20" fill="#3a6a9a"/>`+Array.from({length:16},(_,i)=>fly(40+(i*37)%290,135+(i*13)%55,(i%4)*.1)).join("")+sp(180,104,{mood:"happy",wave:true}),0,"A dream of a swimming pool full of flies"),
+  text:"There's a swimming pool. It's not filled with water. It's filled with cold, crunchy flies, all the way to the top. A sign says: ALL YOU CAN EAT.",
+  ch:[{label:"Cannonball!",go:()=>{dreamScare(-8);return "You cannonball in. Flies go everywhere. You swim around with your mouth open. Best dream ever."}},
+      {label:"Dip one leg in",go:()=>{dreamScare(-5);return "You dip one leg in. Crunchy. Cold. You dip the other seven in, too."}}]},
+ {id:"mirror",title:"The bathroom mirror",scene:()=>dreamStage(`<rect width="360" height="220" fill="#d8e4ea"/><rect x="150" y="20" width="120" height="120" rx="8" fill="#a8c8dc" stroke="#8c9aa3" stroke-width="6"/>`+`<g transform="translate(0 -36)">${human(210,150,{wave:true})}</g>`+sp(110,170,{mood:"scared"}),0,"A dream of your old bathroom mirror",false),
+  text:"You're brushing your teeth in your bathroom at home. You look up at the mirror. Your reflection is a regular human kid. Two legs. Two arms. It waves at you. You wave back with a hairy spider leg.",
+  ch:[{label:"Wave back",go:()=>{dreamScare(-6);return "Your human reflection smiles. \"See you soon,\" it mouths. \"Not yet, though.\" You wake up feeling warm."}},
+      {label:"Ask it a question",go:()=>{dreamScare(-4);return "\"Do you miss me?\" you ask. Your reflection nods. Then it holds up a sign: ONLY A FEW MORE NIGHTS. You can't tell if it's true."}}]},
+ {id:"picnic",title:"The pink moon picnic",scene:()=>dreamStage(bigMoon()+hill()+sp(140,124,{scale:.8,mood:"happy"})+pal(196,124,{flip:true,scale:.8})+(S.zed?zedFig(250):"")+confetti(),0,"A dream of a picnic under a pink moon",false),
+  text:()=>`Everyone you've met is having a picnic under a pink moon. ${S.pals.length?S.pals.slice(0,3).join(", ")+" pass":"Strangers pass"} you snacks. ${mates().length?mates()[0]+" is there too.":"Even the eyes in the bushes came."} Nobody is scared of anything.`,
+  ch:[{label:"Stay all night",go:()=>{dreamScare(-12);return "You stay until the dream fades. It's the calmest you've felt since you shifted."}},
+      {label:"Make a toast",go:()=>{dreamScare(-8);return "\"To the Spider Verse!\" you say, raising a cold fly. Everyone raises a cold fly too. CRUNCH."}}]},
+ // spooky dreams
+ {id:"hall",spooky:1,title:"The endless hallway",scene:()=>dreamStage(hauntedRoom()+doorAt(40,74,70)+doorAt(145,74,70)+doorAt(250,74,70)+`<text class="bt breathe" x="180" y="200" text-anchor="middle" font-size="12" fill="#c9ffb0">knock. knock. knock.</text>`,1,"A dream of a hallway of knocking doors",false),
+  text:"A hallway. Doors on both sides, going on forever. Every door is knocking. Every door has a note on it: NOT YET. The knocking gets faster the longer you stand there.",
+  ch:[{label:"Open one door",go:()=>{dreamScare(10);return "You open a door. Inside is your bedroom at home. But it's empty. The bed is still warm, and the covers are moving like someone's breathing under them. You wake up gasping."}},
+      {label:"Run down the hallway",go:()=>{dreamScare(7);return "You run. The hallway gets longer the faster you go. The knocking follows you. Right before you wake up, every door opens at once."}}]},
+ {id:"teeth",spooky:1,title:"The fridge has teeth",scene:()=>dreamStage(fridge(1)+`<path d="M155 98 ${Array.from({length:8},(_,i)=>`l5 12 l5 -12`).join(" ")}" fill="#f4f1ea" stroke="#1a0507"/><path d="M155 140 ${Array.from({length:8},(_,i)=>`l5 -12 l5 12`).join(" ")}" fill="#f4f1ea" stroke="#1a0507"/>`+sp(90,168,{mood:"scared",reach:true}),1,"A dream of a fridge with teeth"),
+  text:"You open the fridge for a midnight snack. The shelves are teeth. Rows and rows of teeth. And the fridge light isn't a light. It's an eye. It blinks at you. The fridge says, very quietly: \"Hungry?\"",
+  ch:[{label:"Slam the door",go:()=>{dreamScare(9);return "You slam the door. From inside, the fridge laughs. Then it starts knocking. From the inside."}},
+      {label:"Say \"No thank you\"",go:()=>{dreamScare(6);return "\"No thank you,\" you say, very politely. The fridge thinks about it. \"Okay,\" it says, and closes itself. That was somehow worse."}}]},
+ {id:"under",spooky:1,title:"Something under your web",scene:()=>dreamStage(home()+`<rect x="0" y="180" width="360" height="40" fill="#000"/>`+eyePair(64,200,"#c9ffb0",1.2,"blink")+sp(64,150,{mood:"scared",scale:.9})+`<text class="bt breathe" x="200" y="120" font-size="12" fill="#c9ffb0">come... back...</text>`,1,"A dream of eyes under your web"),
+  text:"You're lying in your web. Something under it whispers your name. Your real name. The one from home. Nobody here knows that name.",
+  ch:[{label:"Look down",go:()=>{dreamScare(11);return "Two eyes look back up at you. Your eyes. It's YOU, the human you, from home. \"Come back,\" it whispers. \"Come back come back come back.\" You wake up with all eight legs pulled in tight."}},
+      {label:"Pull your legs up",go:()=>{dreamScare(6);return "You pull all eight legs up into the web and hold your breath. The whispering stops. Then something taps the bottom of the web. Twice."}}]},
+ {id:"ghostwatch",spooky:1,title:"Someone on the moon",cond:()=>!S.bossBeaten,scene:()=>dreamStage(bigMoon()+`<g transform="translate(180 40) scale(.4)">${ghostSpider()}</g>`+hill()+sp(162,124,{scale:.85,mood:"scared"}),1,"A dream of a ghost spider sitting on the moon",false),
+  text:()=>`You're on Red Sky Hill. Something pale and see-through is sitting on the moon, counting with its long ghostly legs. "${Math.max(1,total()-S.day)} nights," it moans. "I'll be waiting."`,
+  ch:[{label:"Ask who it is",go:()=>{dreamScare(8);return "\"Who are you?\" It doesn't answer. It just smiles a very wide smile, and keeps counting."}},
+      {label:"Hide behind the hill",go:()=>{dreamScare(6);return "You duck behind the hill. When you peek, the moon is empty. Then something cold breathes on the back of your neck."}}]},
+ {id:"legs",spooky:1,title:"Missing legs",scene:()=>dreamStage(`<rect width="360" height="220" fill="#000" opacity=".5"/>`+sp(180,150,{scale:1.3,mood:"scream"})+`<text class="bt breathe" x="180" y="40" text-anchor="middle" font-size="22" fill="#c9ffb0">7... 6... 5...</text>`,1,"A dream of your legs disappearing",false),
+  text:"You count your legs. Eight. You count again. Seven. Again. Six. Every time you count, there's one less. And somewhere far away, you can hear something crunching.",
+  ch:[{label:"Stop counting!",go:()=>{dreamScare(8);return "You squeeze your eyes shut and refuse to count. The crunching stops. When you wake up, you count. Eight. Phew. You count again, just to be sure. Eight."}},
+      {label:"Follow the crunching",go:()=>{dreamScare(10);return "You follow the sound to the fridge. Inside, a tiny spider is eating... a leg. It looks up. It has your face. You wake up before it can say anything."}}]},
+ {id:"phone",spooky:1,title:"The phone call",scene:()=>dreamStage(bedroomBg()+kidInBed(1)+`<rect x="204" y="132" width="22" height="14" rx="2" fill="#9fd8ff" transform="rotate(-8 215 139)"/><g opacity=".4"><circle cx="215" cy="139" r="22" fill="#9fd8ff"/></g>`+bubble(170,80,"where ARE you?",110),1,"A dream of a phone ringing in your old bedroom",false),
+  text:"You're in your old bedroom at home. Your phone is ringing. You pick it up. A voice says, \"Where ARE you?\" It's your own voice. Then the phone starts to hiss. Three hisses at once.",
+  ch:[{label:"Say where you are",go:()=>{dreamScare(8);return "\"I'm in the Spider Verse,\" you say. The voice laughs. \"No,\" it says, \"you're in BED.\" You wake up, and for one second you don't know which one is true."}},
+      {label:"Hang up",go:()=>{dreamScare(7);return "You hang up. It rings again. You hang up. It rings again. On the third ring, it's not coming from the phone. It's coming from under the bed."}}]},
+ {id:"zmirror",spooky:1,title:"The zombie mirror",scene:()=>dreamStage(village()+`<rect x="150" y="40" width="80" height="110" rx="30" fill="#0b1620" stroke="#a57a10" stroke-width="5"/>`+`<g transform="translate(190 -26)">${zombie(0,"shamble")}</g>`+sp(90,168,{mood:"scared"}),1,"A dream of a mirror with a zombie inside"),
+  text:"In the middle of Zombie Village there's a mirror. You look into it. A zombie looks back, wearing your hair. It says \"uhhh\" in your voice. Then it reaches OUT of the mirror.",
+  ch:[{label:"Shake its hand",go:()=>{dreamScare(6);return "You shake its hand. It's cold. It holds on a little too long. \"Uhhh,\" it says, which you somehow understand means \"see you later.\""}},
+      {label:"Run!",go:()=>{dreamScare(10);return "You run. It shambles after you, out of the mirror, slower and slower, until it stops and waves. It's still waving when you wake up."}}]}];
+// 4 in 10 dreams are spooky. Within each kind, every dream shows once before any repeats.
+function pickDream(){const sp=Math.random()<.4,kind=DREAMS.filter(d=>(!d.cond||d.cond())&&!!d.spooky===sp),seen=S.dreamsSeen||[];
+  let pool=kind.filter(d=>!seen.includes(d.id));if(!pool.length){S.dreamsSeen=seen.filter(id=>!kind.some(d=>d.id===id));pool=kind}return pick(pool)}
+function showDream(then){const d=pickDream(),first=!S.dreamt;S.dreamt=(S.dreamt||0)+1;S.dreamsSeen=[...(S.dreamsSeen||[]),d.id];stopMini();
+  const g=$("game");g.classList.add("dreaming");g.classList.toggle("spooky",!!d.spooky);if(d.spooky)sting();
+  render();$("sDay").textContent=`A dream · between night ${S.day-1} and ${S.day}`;
+  $("stage").innerHTML=d.scene();$("sWhere").textContent=(d.spooky?"A spooky dream: ":"A dream: ")+d.title;
+  $("sText").textContent=(first?"You fall asleep and start to dream. You didn't know you could still dream in another reality. You can. ":"")+(typeof d.text==="function"?d.text():d.text);
+  const box=$("choices");box.className="choices";box.innerHTML="";
+  d.ch.forEach((c,i)=>{const b=document.createElement("button");b.id="dr-"+i;b.innerHTML=icon(c.label)+`<span>${c.label}</span>`;
+    b.onclick=()=>{const out=c.go();$("sText").textContent=out;S.log.push({d:S.day,t:`Dreamed: ${d.title}${d.spooky?" (spooky)":""}.`});render();$("sDay").textContent=`A dream · between night ${S.day-1} and ${S.day}`;
+      box.innerHTML="";const w=document.createElement("button");w.id="wakeBtn";w.className="big";w.style.gridColumn="1/-1";w.textContent=d.spooky?"Wake up (gasp!)":"Wake up";
+      w.onclick=()=>{g.classList.remove("dreaming","spooky");then()};box.appendChild(w)};box.appendChild(b)});
+  window.scrollTo({top:0,behavior:"smooth"})}
+
+/* ---------- more eating games ---------- */
+const SNACK={fly:()=>fly(0,0),pie:()=>`<ellipse cy="4" rx="13" ry="6" fill="#c08a4a"/><path d="M-13 2 q13 -10 26 0" fill="#d8a060"/>${fly(-4,-4)}${fly(5,-3,.2)}`,
+  jelly:()=>`<path class="wobble" d="M-11 8 Q-13 -8 0 -10 Q13 -8 11 8Z" fill="#7fdc6a" stroke="#4f7d2a" stroke-width="1.5"/><circle cx="-3" cy="-2" r="2" fill="#c9ffb0"/>`,
+  muffin:()=>`<path d="M-9 2 h18 l-3 10 h-12z" fill="#8a5a3a"/><circle cy="0" r="10" fill="#9a9a9a"/><circle cx="-4" cy="-3" r="1.4" fill="#6a6a6a"/><circle cx="4" cy="-1" r="1.2" fill="#6a6a6a"/>`,
+  gold:()=>`<g opacity=".45"><circle class="glow" r="14" fill="#ffd23f"/></g><ellipse cx="-3" cy="-4" rx="4.5" ry="2.8" fill="#fff8c4"/><ellipse cx="3" cy="-4" rx="4.5" ry="2.8" fill="#fff8c4"/><circle r="4.5" fill="#ffd23f" stroke="#a57a10"/>`};
+const SNACKNAME={fly:"cold flies",pie:"fly pie",jelly:"slime jelly",muffin:"gray muffins",gold:"the GOLDEN FLY"};
+// FRIDGE RAID: flip two snacks at a time and find the pairs (20% chance one pair is the golden fly)
+function memoryGame(then,o={}){const golden=o.golden&&Math.random()<.2,kinds=golden?["fly","pie","jelly","gold"]:["fly","pie","jelly","muffin"],cards=[...kinds,...kinds].sort(()=>Math.random()-.5),
+  open=Array(8).fill(0),TL=32000*ez(),t0=performance.now();let first=-1,lock=false,pairs=0,gotGold=false,live=true,raf,eaten=[];
+  const pos=i=>[128+(i%4)*36,80+Math.floor(i/4)*52];
+  $("stage").innerHTML=stage(`<rect x="100" y="36" width="160" height="152" rx="8" fill="#dfe6ea" stroke="#8c9aa3" stroke-width="2"/><rect x="106" y="42" width="148" height="140" rx="4" fill="#a8dcff"/><path d="M106 106 h148" stroke="#e8f6ff" stroke-width="4"/>
+    <path d="M260 36 L290 46 L290 178 L260 188Z" fill="#c9d3d9" stroke="#8c9aa3" stroke-width="2"/><g id="cards"></g>`+sp(56,168,{mood:"happy",reach:true})+hud(),"Raid the fridge: find the matching snacks",true,{fear:0});
+  const draw=()=>{$("cards").innerHTML=cards.map((k,i)=>{const [x,y]=pos(i);return `<g data-hit="${i}" style="cursor:pointer" transform="translate(${x} ${y})"><rect x="-16" y="-20" width="32" height="40" rx="6" fill="${open[i]?"#b9d6ee":"#3a6a9a"}" stroke="${open[i]===2?"#3fbf5a":"#2b5a7a"}" stroke-width="2"/>${open[i]?`<g transform="scale(${k==="fly"?2:1.3})">${SNACK[k]()}</g>`:`<text class="bt" y="6" text-anchor="middle" font-size="16" fill="#cfe8ff" pointer-events="none">?</text>`}</g>`}).join("")};
+  const upd=()=>{const t=$("mt");if(t)t.textContent=`Find the pairs ${pairs}/4 · ${Math.max(0,Math.ceil((TL-(performance.now()-t0))/1000))}s`};
+  const finish=ok=>{if(!live)return;live=false;cancelAnimationFrame(raf);MINI=null;setTimeout(()=>then({ok,pairs,gold:gotGold,eaten}),900)};
+  const tick=now=>{upd();if(now-t0>TL){fb("the fridge door swings shut!");return finish(pairs>=2)}if(live)raf=requestAnimationFrame(tick)};
+  draw();raf=requestAnimationFrame(tick);if(golden)fb("something GOLDEN is hiding in here...");
+  MINI={hit(i){if(!live||lock||open[i])return;open[i]=1;draw();if(first<0){first=i;return}
+    if(cards[first]===cards[i]){open[first]=open[i]=2;pairs++;const k=cards[i];eaten.push(k);draw();
+      if(k==="gold"){gotGold=true;fb("GOLDEN FLY!!");gainLife("You found the GOLDEN FLY in the fridge!")}else fb(`${SNACKNAME[k]}! yum`);first=-1;upd();if(pairs>=4)finish(true)}
+    else{lock=true;fb("not a match...");const a=first;first=-1;setTimeout(()=>{open[a]=open[i]=0;lock=false;draw()},750)}},stop(){live=false;cancelAnimationFrame(raf)}};
+}
+// WEB WRAP: flies get stuck in your web. Tap each one to wrap it up before it wiggles free.
+function wrapGame(then){const k=ez(),need=6,TL=20000,t0=performance.now(),F={};let got=0,miss=0,live=true,raf,prev=t0,next=t0+500,id=0;
+  $("stage").innerHTML=stage(web(180,110,92)+`<g id="wf"></g>`+sp(180,196,{scale:.5,mood:"happy"})+hud(),"Flies flying into your web",true,{fear:0});
+  const upd=now=>{const t=$("mt");if(t)t.textContent=`Wrapped ${got}/${need} · ${Math.max(0,Math.ceil((TL-(now-t0))/1000))}s`};
+  const finish=ok=>{if(!live)return;live=false;cancelAnimationFrame(raf);MINI=null;setTimeout(()=>then({ok,got}),800)};
+  const tick=now=>{const dt=(now-prev)/1000;prev=now;
+    if(now>=next&&now-t0<TL-1500){const a=Math.random()*Math.PI*2,q=id++,tx=180+Math.cos(a*1.7)*rnd(10,70),ty=110+Math.sin(a*1.3)*rnd(10,60);
+      F[q]={x:180+Math.cos(a)*230,y:110+Math.sin(a)*160,tx,ty,stuck:0};$("wf").insertAdjacentHTML("beforeend",`<g id="w${q}" data-hit="${q}" style="cursor:pointer"><circle r="18" fill="#000" fill-opacity="0"/><g class="buzz">${fly(0,0)}</g><circle id="wr${q}" r="12" fill="none" stroke="#ffd23f" stroke-width="2" opacity="0"/></g>`);next=now+rnd(650,1050)*k}
+    for(const q in F){const f=F[q],e=$("w"+q);if(!e)continue;
+      if(!f.stuck){const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);if(d<4){f.stuck=now;fb("stuck in the web!")}else{f.x+=dx/d*140*dt;f.y+=dy/d*140*dt}}
+      else{const fr=(now-f.stuck)/(1900*k),r=$("wr"+q);if(r){r.setAttribute("opacity",.9);r.setAttribute("stroke-dasharray",`${(75*(1-fr)).toFixed(1)} 100`)}
+        if(fr>=1){delete F[q];e.remove();miss++;fb("it wiggled free!")}}
+      if(F[q])e.setAttribute("transform",`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`)}
+    upd(now);if(got>=need)return finish(true);if(now-t0>TL&&!Object.keys(F).length)return finish(false);if(live)raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+  MINI={hit(q){const f=F[q];if(!f||!live)return;if(!f.stuck){fb("wait until it's stuck!");return}delete F[q];const e=$("w"+q);
+    if(e){e.removeAttribute("data-hit");e.innerHTML=`<ellipse rx="7" ry="10" fill="#f4f1ea" stroke="#c9c2b8"/><path d="M-6 -5 l12 4 M-6 1 l12 4 M-6 6 l12 -3" stroke="#c9c2b8"/>`}got++;fb(pick(["wrapped!","snack burrito!","got it!"]))},stop(){live=false;cancelAnimationFrame(raf)}};
+}
+// MUFFIN STACK: tap to drop the swinging gray muffin onto the stack
+function stackGame(then){const k=ez(),need=6,tol=13*k;let n=0,miss=0,top=180,live=true,raf,t0=performance.now(),prev=t0,drop=null,swing=0;
+  $("stage").innerHTML=stage(village()+`<rect x="130" y="196" width="100" height="6" rx="3" fill="#d8d0e0"/><g id="stk"></g><g id="mf"></g>`+zombie(300,"shamble")+hud()+`<rect data-hit="0" width="360" height="220" fill="#000" fill-opacity="0" style="cursor:pointer"/>`,"Gray muffin stacking contest",true,{fear:0});
+  const upd=()=>{const t=$("mt");if(t)t.textContent=`Stack ${n}/${need} · misses ${miss}/3`};
+  const finish=ok=>{if(!live)return;live=false;cancelAnimationFrame(raf);MINI=null;setTimeout(()=>then({ok,n}),900)};
+  const tick=now=>{const dt=(now-prev)/1000;prev=now;swing+=dt*(1.6+n*.25)/k;const sx=180+Math.sin(swing)*120,stackY=188-n*16;
+    if(drop){drop.y+=dt*320;if(drop.y>=stackY){const off=drop.x-top;
+        if(n===0||Math.abs(off)<tol){if(n)top+=off*.5;else top=drop.x;n++;$("stk").insertAdjacentHTML("beforeend",`<g transform="translate(${drop.x.toFixed(1)} ${stackY})">${SNACK.muffin()}</g>`);fb(n<need?pick(["plop!","steady...","nice stack!"]):"TALLEST STACK EVER!")}
+        else{miss++;fb("it fell off!")}drop=null;upd();if(n>=need)return finish(true);if(miss>=3)return finish(false)}}
+    const m=$("mf");if(m)m.innerHTML=drop?`<g transform="translate(${drop.x.toFixed(1)} ${drop.y.toFixed(1)})">${SNACK.muffin()}</g>`:`<path d="M${sx.toFixed(1)} 30 V40" stroke="#c9cfd6"/><g transform="translate(${sx.toFixed(1)} 50)">${SNACK.muffin()}</g>`;
+    if(live)raf=requestAnimationFrame(tick)};
+  upd();raf=requestAnimationFrame(tick);
+  MINI={hit(){if(!live||drop)return;drop={x:180+Math.sin(swing)*120,y:50}},stop(){live=false;cancelAnimationFrame(raf)}};
+}
+// STIR THE FLY STEW: drag around the pot in circles. Too fast and it splashes.
+function stirGame(then){const k=ez(),need=6,C=[180,128],TL=18000*k,t0=performance.now();let total=0,splash=0,pa=null,pt=0,live=true,raf,cool=0;
+  $("stage").innerHTML=stage(`<rect width="360" height="220" fill="#3a2a1a"/><rect y="170" width="360" height="50" fill="#2a1c10"/><ellipse cx="180" cy="128" rx="92" ry="60" fill="#2a2a2a" stroke="#555" stroke-width="6"/><ellipse id="stew" cx="180" cy="124" rx="80" ry="50" fill="#7a7a6a"/>
+    <g id="bub"></g>${fly(150,120)}${fly(205,130,.2)}${fly(180,108,.1)}${stink(150,70)}<path d="M180 128 L180 52" stroke="#8a5a3a" stroke-width="6" stroke-linecap="round" id="spoon"/>`+hud(),"Stirring the fly stew",false,{fear:0});
+  const upd=now=>{const turns=total/(Math.PI*2),t=$("mt");if(t)t.textContent=`Stir ${Math.min(need,turns).toFixed(1)}/${need} turns · splashes ${splash}/3 · ${Math.max(0,Math.ceil((TL-(now-t0))/1000))}s`;
+    const s=$("stew");if(s){const p=Math.min(1,turns/need);s.setAttribute("fill",`rgb(${Math.round(122-60*p)},${Math.round(122+60*p)},${Math.round(106-40*p)})`)}};
+  const finish=ok=>{if(!live)return;live=false;cancelAnimationFrame(raf);MINI=null;setTimeout(()=>then({ok}),900)};
+  const tick=now=>{upd(now);if(total/(Math.PI*2)>=need){fb("the stew is PERFECT");return finish(true)}if(now-t0>TL){fb("the stew burned a little...");return finish(false)}if(live)raf=requestAnimationFrame(tick)};
+  const stir=(x,y)=>{if(!live)return;const r=Math.hypot(x-C[0],y-C[1]);if(r<18||r>110){pa=null;return}const a=Math.atan2(y-C[1],x-C[0]),now=performance.now();
+    const sp=$("spoon");if(sp)sp.setAttribute("d",`M${C[0]+Math.cos(a)*55} ${C[1]+Math.sin(a)*35} L${C[0]+Math.cos(a)*30} 52`);
+    if(pa!==null){let d=a-pa;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const sp2=Math.abs(d)/Math.max(.008,(now-pt)/1000);
+      if(sp2>16*k&&now>cool){splash++;cool=now+900;flash();fb("SPLASH! too fast!");if(splash>=3){fb("stew everywhere...");return finish(false)}}else total+=Math.abs(d)}
+    pa=a;pt=now;if(Math.random()<.15){const b=$("bub");if(b)b.innerHTML=`<circle class="pop" cx="${rnd(130,230)}" cy="${rnd(100,150)}" r="4" fill="#c9ffb0" opacity=".6"/>`}};
+  raf=requestAnimationFrame(tick);fb("drag around the pot in circles");
+  MINI={down:stir,move:stir,up(){pa=null},stop(){live=false;cancelAnimationFrame(raf)}};
+}
+
+/* ---------- more dreams (added to the same dream list, same chances) ---------- */
+DREAMS.push(
+ {id:"bday",title:"Birthday at home",scene:()=>dreamStage(kitchen()+`<rect x="150" y="116" width="60" height="26" rx="4" fill="#ff9ad6"/>`+Array.from({length:8},(_,i)=>`<rect x="${154+i*7}" y="104" width="3" height="12" fill="#ffe58a"/><circle class="flicker" cx="${155.5+i*7}" cy="101" r="2.5" fill="#ffb84a"/>`).join("")+sp(110,138,{scale:.8,party:true})+human(262,140,{})+human(300,144,{wave:true})+confetti(),0,"A dream of your birthday at home",false),
+  text:"It's your birthday, at home. There's a cake with exactly eight candles. Everybody sings. You don't have to count to know why there are eight.",
+  ch:[{label:"Blow out the candles",go:()=>{dreamScare(-8);return "You blow out all eight at once. Everyone cheers. Your wish floats up out of the cake like a little glowing bubble and drifts away."}},
+      {label:"Make a wish first",go:()=>{dreamScare(-6);return "You wish to remember this when you wake up. You do. The cake was chocolate."}}]},
+ {id:"snow",title:"Snow in the Spider Verse",scene:()=>dreamStage(`<rect y="180" width="360" height="40" fill="#f4f8ff"/>`+Array.from({length:30},(_,i)=>`<circle class="conf" style="animation-delay:${(i%9)*.25}s" cx="${(i*47)%350+5}" cy="${-10-(i%5)*10}" r="2.4" fill="#fff"/>`).join("")+`<circle cx="270" cy="172" r="14" fill="#f4f8ff"/><circle cx="270" cy="150" r="10" fill="#f4f8ff"/>`+zombie(220,"")+sp(110,168,{mood:"happy"}),0,"A dream of snow falling in the Spider Verse"),
+  text:"It's snowing in the Spider Verse. White snow, falling out of the red sky. The porta potties have little snow hats. A zombie is trying to build a snowman. It keeps building more zombies.",
+  ch:[{label:"Make snow angels",go:()=>{dreamScare(-8);return "You lie down and wave all eight legs. Your snow angel looks like a snowflake. A very creepy snowflake. You love it."}},
+      {label:"Help the zombie",go:()=>{dreamScare(-6);return "Together you build a snow-spider. The zombie says \"uhhh\" in a proud way. It's the best snowman in Zombie Village."}}]},
+ {id:"swing",title:"Swinging through the stars",scene:()=>dreamStage(`<rect width="360" height="220" fill="#0b0a20"/>${STARS.map(([x,y,r,d])=>`<circle class="tw" style="animation-delay:${d}s" cx="${x}" cy="${y+50}" r="${r*1.4}" fill="#fff"/>`).join("")}<path d="M60 0 L170 110 M300 0 L170 110" stroke="#f4e9e4" stroke-width="1.5"/>`+sp(170,124,{mood:"happy",wave:true}),0,"A dream of swinging between the stars",false),
+  text:"You shoot a web line at a star. It sticks. You swing. Then another star, and another. You're swinging through space, high above the Spider Verse, and you're not scared at all.",
+  ch:[{label:"Swing higher",go:()=>{dreamScare(-10);return "Higher and higher, until the Spider Verse is a tiny red dot. You wake up with your legs still swinging."}},
+      {label:"Grab a star",go:()=>{dreamScare(-7);return "You grab a tiny star and hold it. It's warm, like a cup of cocoa. It's still glowing a little when you wake up. Probably."}}]},
+ {id:"band",title:"The snake band",scene:()=>dreamStage(snakeIdle()+`<rect x="60" y="150" width="50" height="36" rx="6" fill="#e2483d"/><ellipse cx="85" cy="150" rx="25" ry="7" fill="#f4e9e4"/>`+sp(85,124,{scale:.7,mood:"happy"})+`<text class="bt" x="250" y="40" text-anchor="middle" font-size="14" fill="#ffe58a">♪ hisss-hisss-HISSS ♪</text>`,0,"A dream of a snake band"),
+  text:"A 3-headed snake has started a band. Each head sings a different part, so it's a choir all by itself. It needs a drummer. It looks at you. You have eight drumsticks.",
+  ch:[{label:"Play the drums",go:()=>{dreamScare(-8);return "You drum with all eight legs. It's the loudest, best song in the Spider Verse. The snake bows three times."}},
+      {label:"Sing along",go:()=>{dreamScare(-6);return "You hiss along. Now it's a four-head choir. The zombies in the crowd sway very slowly."}}]},
+ {id:"beach",title:"The beach at home",scene:()=>dreamStage(`<rect width="360" height="220" fill="#8fd0ff"/><circle cx="300" cy="40" r="16" fill="#ffe58a"/><rect y="120" width="360" height="40" fill="#3a8ac0"/><rect y="150" width="360" height="70" fill="#f0d8a0"/>`+potty(200,0).replace(/#3d6fb0/g,"#e8c888").replace(/#2c5590/g,"#d8b878")+sp(110,170,{mood:"happy",reach:true}),0,"A dream of the beach at home",false),
+  text:"You're at the beach back home. Blue sky. Real waves. You're building a sandcastle with eight legs, which is very fast. When you step back, you realize you built a sand porta potty.",
+  ch:[{label:"Swim in the waves",go:()=>{dreamScare(-8);return "Eight legs are amazing for swimming. You zoom through the waves. A crab stares at you with great respect."}},
+      {label:"Add a sand snake",go:()=>{dreamScare(-6);return "You add a sand snake with three heads. A little kid walks by and says, \"Cool.\" You agree."}}]},
+ {id:"tea",title:"Tea with the Fly King",scene:()=>dreamStage(`<rect x="100" y="150" width="160" height="10" fill="#f4f1ea"/><g transform="translate(220 120) scale(3)">${fly(0,0)}</g><path d="M211 98 l3 -8 l3 5 l3 -7 l3 7 l3 -5 l3 8z" fill="#ffd23f"/><path d="M150 146 h18 v-12 h-18z" fill="#f4f1ea"/>`+sp(110,168,{mood:"happy"}),0,"A dream of a tea party with a fly in a crown"),
+  text:"A fly wearing a tiny crown invites you to a tea party. \"I am the Fly King,\" it says. \"And this is fly tea. Made from flies. Don't think about it.\"",
+  ch:[{label:"Drink the tea",go:()=>{dreamScare(-7);return "It tastes like fridge. The Fly King nods approvingly. \"You have excellent taste,\" it says. \"Mostly in flies.\""}},
+      {label:"Bow to the king",go:()=>{dreamScare(-6);return "You bow with all eight legs. The Fly King knights you with a toothpick. \"Arise, Sir Snack-a-Lot.\""}}]},
+ {id:"shrink",spooky:1,title:"The shrinking bedroom",scene:()=>dreamStage(`<g transform="translate(90 50) scale(.5)">${bedroomBg()}${kidInBed(1)}</g><rect width="360" height="220" fill="none" stroke="#000" stroke-width="90"/>`+`<text class="bt breathe" x="180" y="40" text-anchor="middle" font-size="12" fill="#c9ffb0">creeeak...</text>`,1,"A dream of your bedroom shrinking",false),
+  text:"You're in your bedroom at home. But the ceiling is lower than it should be. Then lower. The walls creak closer every time you blink. Soon you have to fold up all eight legs to fit.",
+  ch:[{label:"Push the walls back",go:()=>{dreamScare(9);return "You push with all eight legs. The walls push back. Harder. Right before you wake up, they whisper: \"you don't fit here anymore.\""}},
+      {label:"Squeeze out the window",go:()=>{dreamScare(7);return "You squeeze out the tiny window. Outside isn't your street. It's red sky, as far as you can see. Then you wake up. In the red sky."}}]},
+ {id:"ceiling",spooky:1,title:"Footsteps on the ceiling",scene:()=>dreamStage(bedroomBg()+kidInBed(1)+`<g transform="translate(200 40) scale(1 -1)"><g opacity=".85">${shadowSp(0,0,{scale:.8})}</g></g><text class="bt breathe" x="80" y="40" font-size="12" fill="#c9ffb0">tap tap tap tap tap tap tap tap</text>`,1,"A dream of a shadow walking on your ceiling",false),
+  text:"You're in bed at home. Above you: tap tap tap tap tap tap tap tap. Eight footsteps. On the ceiling. A spider-shaped shadow is walking across it. It's your shadow. You're lying perfectly still. It isn't.",
+  ch:[{label:"Look at it",go:()=>{dreamScare(10);return "You look up. It stops. It looks down at you. Then it waves with one leg and drips down a long, thin thread, getting closer, and closer..."}},
+      {label:"Pull the blanket over your head",go:()=>{dreamScare(7);return "You hide under the blanket. The tapping stops. Then, very softly, something taps on the blanket. Eight times."}}]},
+ {id:"forgot",spooky:1,title:"Nobody remembers you",scene:()=>dreamStage(kitchen()+`<g opacity=".5">${human(262,140,{})}${human(300,144,{})}</g>`+`<g opacity=".35">${sp(120,138,{scale:.8,mood:"scared"})}</g>`+bubble(60,70,"it's me!",60),1,"A dream of being invisible at home",false),
+  text:"You walk into your kitchen at home. Everyone's there. You say hi. Nobody looks up. You wave. Nobody sees. There are only enough plates for everyone else. You're see-through, like a ghost.",
+  ch:[{label:"Shout your name",go:()=>{dreamScare(10);return "You shout your name as loud as you can. For one second, everyone stops and looks around. Then they shrug and keep eating. You wake up with your heart pounding."}},
+      {label:"Knock over a cup",go:()=>{dreamScare(7);return "You knock over a cup. It falls. Everyone stares at it. \"Huh,\" somebody says. \"That's weird.\" They don't look at you. They look right through you."}}]},
+ {id:"redrain",spooky:1,title:"Red rain",scene:()=>dreamStage(Array.from({length:26},(_,i)=>`<path class="conf" style="animation-delay:${(i%7)*.3}s" d="M${(i*41)%350+5} ${-10-(i%5)*12} v10" stroke="#e2483d" stroke-width="2"/>`).join("")+`<ellipse cx="200" cy="192" rx="60" ry="8" fill="#5a0a10"/>`+eyePair(190,192,"#c9ffb0",1,"blink")+eyePair(220,190,"#ffd23f",1,"blink",.6)+sp(100,168,{mood:"scared"}),1,"A dream of red rain with eyes in the puddles"),
+  text:"It starts to rain. The rain is red. It's warm. The puddles get bigger and bigger, and every puddle has eyes at the bottom, looking up. One puddle is right under your web.",
+  ch:[{label:"Look into the puddle",go:()=>{dreamScare(9);return "You look in. The eyes blink. Then a hand, a regular human hand, reaches up out of the puddle, like it's trying to pull you through. You wake up before it touches you."}},
+      {label:"Climb as high as you can",go:()=>{dreamScare(7);return "You climb to the very top of your web. The puddles rise. And rise. They stop right below you. Something underneath says: \"Later.\""}}]});
 
 /* ---------- start ---------- */
 function countdown(then,steps=["Close your eyes.","3","2","1"]){
@@ -2146,6 +2817,10 @@ const METHODS={
   steps:["Lie down in a comfortable position.","Feel the Spider Verse with all 5 senses.","Say your affirmations at the same time.","Keep going until you feel the room change.","Fall asleep and wake up in the Spider Verse."]},
  eleven:{name:"Eleven method",sound:"void",note:"A low, dark hum will play. It works best in a dark room!",
   steps:["Turn off the lights for complete darkness.","Lie down in a comfortable position.","Picture your body merging with your spider body.","Keep going until you find yourself there."]}
+, intention:{name:"Intention method",sound:"chimes",note:"Creepy chimes and whispers will play.",
+  steps:["Set an intention to wake up in the Spider Verse.","Keep thoughts of your old life away.","Drift off to sleep."]},
+ pretend:{name:"Pretend method",
+  steps:["Act like you're already in the Spider Verse.","Picture it clearly before you go to sleep.","Fall asleep, and wake up there."]}
 };
 let chosen=null,ritT=null,ritSkip=null,bedNodes=[],bedT=null;
 function pickMethod(k){chosen=k;const M=METHODS[k];
@@ -2168,6 +2843,25 @@ function startBed(kind){const a=ac();if(!a)return;try{a.resume()}catch(e){}
   duck("bed",true);
   if(kind==="heart"){BEDBEAT=()=>heartBeat(a.currentTime+.03,.6);BEDBEAT();bedT=setInterval(BEDBEAT,750);bedNodes=[];return}
   const g=a.createGain();g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(kind==="theta"?.07:.14,a.currentTime+1.5);g.connect(a.destination);bedNodes=[g];
+  if(kind==="chimes"){ // creepy: a low uneasy hum, off-key chimes that sag in pitch and echo, and now and then a whisper
+    const out=a.createGain();out.gain.value=4.6;out.connect(g);
+    const dl=a.createDelay(1.5);dl.delayTime.value=.55;const fb2=a.createGain();fb2.gain.value=.45;const df=a.createBiquadFilter();df.type="lowpass";df.frequency.value=1400;dl.connect(df).connect(fb2).connect(dl);df.connect(out);
+    // the hum: two notes a half step apart rub against each other, slowly swelling
+    const hf=a.createBiquadFilter();hf.type="lowpass";hf.frequency.value=600;const hg=a.createGain();hg.gain.value=.09;hf.connect(hg).connect(out);
+    const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=.09;lg.gain.value=.06;lfo.connect(lg).connect(hg.gain);lfo.start();bedNodes.push(lfo);
+    [50,51,62].forEach(n=>{const o=a.createOscillator();o.type="triangle";o.frequency.value=NOTE(n);o.detune.value=(Math.random()-.5)*20;o.connect(hf);o.start();bedNodes.push(o)});
+    // chimes: clashing notes (half steps and tritones), each one sagging flat as it rings
+    const NT=[66,67,72,73,78,79],chime=(t,n,v)=>{[1,2.76,5.4].forEach((h,i)=>{const o=a.createOscillator(),cg=a.createGain();o.frequency.setValueAtTime(NOTE(n)*h,t);o.frequency.exponentialRampToValueAtTime(NOTE(n)*h*.97,t+3);
+      cg.gain.setValueAtTime(0,t);cg.gain.linearRampToValueAtTime(v*[1,.3,.12][i],t+.008);cg.gain.exponentialRampToValueAtTime(.0003,t+3.2/(i+1));o.connect(cg);cg.connect(out);cg.connect(dl);o.start(t);o.stop(t+3.3)})};
+    // whisper: breathy noise that swells and fades, like someone saying "hhhhh..." from far away
+    const whisper=t=>{const src=a.createBufferSource();src.buffer=noiseBuf(a);src.loop=true;const bp=a.createBiquadFilter();bp.type="bandpass";bp.Q.value=2.2;bp.frequency.setValueAtTime(1300+Math.random()*600,t);bp.frequency.linearRampToValueAtTime(2200+Math.random()*500,t+1.1);
+      const wg=a.createGain();wg.gain.setValueAtTime(0,t);wg.gain.linearRampToValueAtTime(.05,t+.45);wg.gain.linearRampToValueAtTime(.02,t+.8);wg.gain.linearRampToValueAtTime(.045,t+1.05);wg.gain.linearRampToValueAtTime(0,t+1.6);
+      const pan=a.createStereoPanner?a.createStereoPanner():null;src.connect(bp).connect(wg);if(pan){pan.pan.value=Math.random()<.5?-.8:.8;wg.connect(pan).connect(out)}else wg.connect(out);wg.connect(dl);src.start(t);src.stop(t+1.7)};
+    let nc=a.currentTime+.6,nw=a.currentTime+4;
+    const tick=()=>{const t=a.currentTime;
+      if(t>=nc){const n=pick(NT);chime(t+.02,n,.05);if(Math.random()<.35)chime(t+.02+Math.random()*.15,n+pick([1,6]),.035);nc=t+1.4+Math.random()*2.6}
+      if(t>=nw){whisper(t+.02);nw=t+6+Math.random()*6}};
+    tick();bedT=setInterval(tick,150);return}
   if(kind==="crickets"){const chirp=()=>{const t=a.currentTime+.02,f=4200+Math.random()*400;for(let i=0;i<3;i++){const o=a.createOscillator(),cg=a.createGain(),s0=t+i*.07;o.frequency.value=f;cg.gain.setValueAtTime(0,s0);cg.gain.linearRampToValueAtTime(.05,s0+.01);cg.gain.exponentialRampToValueAtTime(.001,s0+.05);o.connect(cg).connect(a.destination);o.start(s0);o.stop(s0+.06)}};
     chirp();bedT=setInterval(()=>{if(Math.random()<.75)chirp()},650);return}
   if(kind==="void"){const src=a.createBufferSource();src.buffer=noiseBuf(a);src.loop=true;const lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=160;const vg=a.createGain();vg.gain.value=1.4;src.connect(lp).connect(vg).connect(g);src.start();bedNodes.push(src);
@@ -2195,11 +2889,12 @@ function shift(){
 $("introStage").innerHTML=stage(potty(20,0)+stink(26,118)+`<ellipse cx="300" cy="184" rx="40" ry="8" fill="#4f7d2a"/>`+snakeNeck(290,140,290,120,"sway",0).replace(/250 182/,"300 182")+`<g class="creep">${shadowSp(200,168)}</g>`+sp(110,168,{mood:"scared"})+eyePair(160,60,"#ffd23f",1,"lurk",1),"A spider-person in the red-sky world, and something behind them");
 const saved=loadSave();
 if(saved&&saved.day>1&&saved.day<365+(saved.extra||0)){$("continueBtn").hidden=false;$("continueBtn").textContent=`Continue (Night ${saved.day})`;$("mHead").textContent="Or start a new shift. Choose your method";
-  $("continueBtn").onclick=()=>{reset();S=Object.assign(S,saved);$("intro").hidden=true;$("game").hidden=false;if(chapterFor(S.day))return runChapter(S.day);if(!S.tonight||!S.tonight.length)S.tonight=buildTonight();showTonight()}}
+  $("continueBtn").onclick=()=>{reset();S=Object.assign(S,saved);if(S.lives==null)S.lives=START_LIVES;$("intro").hidden=true;$("game").hidden=false;if(chapterFor(S.day))return runChapter(S.day);if(!S.tonight||!S.tonight.length)S.tonight=buildTonight();showTonight()}}
 $("noBtn").onclick=()=>{$("confirm").hidden=true;$("methods").hidden=false};
 $("yesBtn").onclick=shift;
+$("overBtn").onclick=()=>{$("over").hidden=true;$("continueBtn").hidden=true;$("mHead").textContent="Choose your shifting method";$("methods").hidden=false;$("confirm").hidden=true;$("intro").hidden=false;window.scrollTo(0,0)};
 $("againBtn").onclick=()=>{$("continueBtn").hidden=true;$("mHead").textContent="Choose your shifting method";$("methods").hidden=false;$("confirm").hidden=true;$("done").hidden=true;$("intro").hidden=false;window.scrollTo(0,0)};
-$("endBtn").onclick=()=>finish();
+$("endBtn").onclick=()=>{if(!S.dead)bossNight()};
 </script>
 
 </body></html>
