@@ -156,7 +156,13 @@ input:disabled{opacity:.55}
 .chip img{width:26px;height:26px;border-radius:7px;object-fit:cover;flex:none}
 .chip.managing{border-color:var(--accent)}
 .chip .x{margin-left:2px;color:var(--accent);font-weight:800;font-size:.95rem}
-#myActs .note{margin:0}
+#myActs .note{margin:0;width:100%}
+.chip.newact{border-style:dashed;color:var(--muted)}
+.actrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.actname{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.actname input{width:100%;font-weight:700}
+#actPic{--c:var(--muted)}
+#actPic.has{border:3px solid var(--c);background:#fff}
 .total{margin:0 12px 14px;padding:10px 14px;border-radius:12px;background:var(--good-bg);color:var(--good);font-weight:700;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
 .total.over{background:var(--bad-bg);color:var(--bad)}
 .side{display:flex;flex-direction:column;gap:22px;position:sticky;top:14px}
@@ -648,6 +654,23 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
   </div>
 </dialog>
 
+<dialog id="actDlg">
+  <form class="sheet tape dlg" id="actForm" novalidate>
+    <h3 id="actTitle">New activity</h3>
+    <div class="actrow">
+      <button type="button" class="picbtn" id="actPic" aria-label="Choose a picture"></button>
+      <label class="actname"><span class="label">Name</span><input type="text" id="actName" autocomplete="off" placeholder="Activity name"></label>
+    </div>
+    <div class="actrow">
+      <label class="actname" style="flex:0 0 auto"><span class="label">Minutes</span><span class="lenwrap"><input type="number" id="actMins" min="1" step="1" inputmode="numeric" aria-label="Minutes"><span>min</span></span></label>
+      <button type="button" class="btn sm voicebtn ghost" id="actVoice"></button>
+    </div>
+    <div class="swatches" id="actColors" role="group" aria-label="Color"></div>
+    <p class="note" id="actMsg" role="status"></p>
+    <div class="dlgfoot"><button type="button" class="btn ghost" id="actDel" hidden style="margin-right:auto">🗑 Delete</button><button type="button" class="btn" id="actCancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
 <dialog id="voiceDlg">
   <div class="sheet tape dlg">
     <h3>Voice for <span id="voiceFor"></span></h3>
@@ -1090,9 +1113,10 @@ function renderMyActs() {
   $('actsCount').textContent = myActs.length ? (plus ? `${myActs.length} saved` : `${Math.min(myActs.length, FREE_ACTS)} of ${FREE_ACTS} free`) : '';
   $('actsManage').hidden = !myActs.length;
   $('actsManage').textContent = manageActs ? 'Done' : 'Edit';
-  $('myActs').innerHTML = myActs.length
-    ? myActs.map(a => `<button type="button" class="chip ${manageActs ? 'managing' : ''}" data-act-id="${a.id}" aria-label="${manageActs ? 'Remove' : 'Add'} ${esc(a.name)}">${chipPic(a.pic)}${esc(a.name)}${manageActs ? '<span class="x" aria-hidden="true">✕</span>' : ''}</button>`).join('')
-    : '<p class="note">Tap ☆ Save on any activity to keep it here for next time.</p>';
+  $('myActs').innerHTML = (myActs.length
+    ? myActs.map(a => `<button type="button" class="chip ${manageActs ? 'managing' : ''}" data-act-id="${a.id}" aria-label="${manageActs ? 'Edit' : 'Add'} ${esc(a.name)}">${chipPic(a.pic)}${esc(a.name)}${manageActs ? '<span class="x" aria-hidden="true">✎</span>' : ''}</button>`).join('')
+    : '<p class="note">Make activities ahead of time with ＋ New activity, or tap ☆ Save on any activity in the plan.</p>')
+    + '<button type="button" class="chip newact" data-new-act>＋ New activity</button>';
 }
 function saveAct(it) {
   const name = (it.name || '').trim();
@@ -1111,13 +1135,58 @@ function addSavedAct(a) {
   plan.items.push({ id: uid(), name: a.name, dur, color, pic: a.pic ? clone(a.pic) : null, ...(a.voice ? { voice: a.voice } : {}) });
   saveDraft(); renderPlan();
 }
-$('myActs').addEventListener('click', async e => {
+$('myActs').addEventListener('click', e => {
+  if (e.target.closest('[data-new-act]')) return openActEditor(null);
   const b = e.target.closest('[data-act-id]'); if (!b) return;
   const a = myActs.find(x => x.id === b.dataset.actId); if (!a) return;
-  if (!manageActs) return addSavedAct(a);
-  if (await ask(`Remove "${a.name}" from My activities?`, { yes: 'Remove' })) {
-    myActs = myActs.filter(x => x !== a); set(K('acts'), myActs); renderPlan();
-  }
+  if (manageActs) openActEditor(a); else addSavedAct(a);
+});
+
+/* New or edit a saved activity without adding it to the plan */
+let actDraft = null;
+function openActEditor(a) {
+  if (!a && !plus && myActs.length >= FREE_ACTS) return openPlus();
+  const mode = a && a.mode ? a.mode : plan.mode;
+  actDraft = { __draft: true, id: a ? a.id : null, name: a ? a.name : '', pic: a && a.pic ? clone(a.pic) : null,
+    dur: a && a.dur ? a.dur : (mode === 'day' ? 60 : 10), voice: a ? a.voice || null : null, mode,
+    color: a && a.color ? a.color : (COLORS.find(c => !myActs.some(x => x.color === c)) || COLORS[0]) };
+  $('actTitle').textContent = a ? 'Edit activity' : 'New activity';
+  $('actName').value = actDraft.name; $('actMins').value = Math.round(actDraft.dur); $('actMins').max = mode === 'day' ? 720 : 60;
+  $('actDel').hidden = !a; $('actMsg').textContent = '';
+  renderActDlg(); $('actDlg').showModal(); if (!a) $('actName').focus();
+}
+function renderActDlg() {
+  if (!actDraft) return;
+  const pb = $('actPic'); pb.classList.toggle('has', !!actDraft.pic); pb.style.setProperty('--c', actDraft.color);
+  pb.innerHTML = actDraft.pic ? picHTML(actDraft.pic) : '＋<br>picture';
+  $('actVoice').textContent = (actDraft.voice ? '🔊' : '🎤') + ' Voice' + (plus ? '' : ' 🔒');
+  $('actVoice').classList.toggle('ghost', !actDraft.voice);
+  $('actColors').innerHTML = COLORS.map(c => `<button type="button" class="sw" style="--c:${c}" data-c="${c}" aria-pressed="${c === actDraft.color}" aria-label="Color ${c}"></button>`).join('');
+}
+$('actName').addEventListener('input', e => { if (actDraft) actDraft.name = e.target.value; });
+$('actPic').addEventListener('click', () => { if (actDraft) openPic(actDraft); });
+$('actVoice').addEventListener('click', () => { if (actDraft) openVoice(actDraft); });
+$('actColors').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && actDraft) { actDraft.color = b.dataset.c; renderActDlg(); } });
+['picDlg', 'voiceDlg'].forEach(id => $(id).addEventListener('close', () => { if ($('actDlg').open) renderActDlg(); }));
+$('actCancel').addEventListener('click', () => $('actDlg').close());
+$('actForm').addEventListener('submit', e => {
+  e.preventDefault(); if (!actDraft) return;
+  const name = $('actName').value.trim();
+  if (!name) { $('actMsg').textContent = 'Give the activity a name.'; $('actName').focus(); return; }
+  const other = findAct(name);
+  if (other && other.id !== actDraft.id) { $('actMsg').textContent = `"${other.name}" is already in My activities.`; return; }
+  const max = actDraft.mode === 'day' ? 720 : 60, mins = Math.min(max, Math.max(1, Math.round(+$('actMins').value) || actDraft.dur));
+  const data = { name, pic: actDraft.pic, dur: mins, color: actDraft.color, mode: actDraft.mode, voice: actDraft.voice || null };
+  const have = actDraft.id && myActs.find(x => x.id === actDraft.id);
+  if (have) Object.assign(have, data);
+  else if (!plus && myActs.length >= FREE_ACTS) { $('actDlg').close(); return openPlus(); }
+  else myActs.push({ id: uid(), ...data });
+  set(K('acts'), myActs); $('actDlg').close(); renderPlan();
+});
+$('actDel').addEventListener('click', async () => {
+  const a = actDraft && myActs.find(x => x.id === actDraft.id); if (!a) return;
+  $('actDlg').close();
+  if (await ask(`Delete "${a.name}" from My activities?`, { yes: 'Delete' })) { myActs = myActs.filter(x => x !== a); set(K('acts'), myActs); renderPlan(); }
 });
 $('actsManage').addEventListener('click', () => { manageActs = !manageActs; renderPlan(); });
 
