@@ -151,6 +151,12 @@ input:disabled{opacity:.55}
 .quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 16px}
 .chip{border:2px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:4px 12px 4px 8px;min-height:38px;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:6px}
 .chip span{font-size:1.25rem}
+.quickhead{display:flex;align-items:center;gap:8px;padding:2px 12px 6px}
+.quickhead .label{margin-right:auto}
+.chip img{width:26px;height:26px;border-radius:7px;object-fit:cover;flex:none}
+.chip.managing{border-color:var(--accent)}
+.chip .x{margin-left:2px;color:var(--accent);font-weight:800;font-size:.95rem}
+#myActs .note{margin:0}
 .total{margin:0 12px 14px;padding:10px 14px;border-radius:12px;background:var(--good-bg);color:var(--good);font-weight:700;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
 .total.over{background:var(--bad-bg);color:var(--bad)}
 .side{display:flex;flex-direction:column;gap:22px;position:sticky;top:14px}
@@ -373,7 +379,10 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
           <button class="btn" id="splitBtn" type="button">⚖ Split time evenly</button>
           <span class="note">Drag ⋮⋮ to change the order. Tap the square to add a picture.</span>
         </div>
-        <div class="quick" id="quick" aria-label="Quick add"></div>
+        <div class="quickhead"><span class="label">My activities</span><span class="note" id="actsCount"></span><button type="button" class="linkbtn" id="actsManage" hidden>Edit</button></div>
+        <div class="quick" id="myActs" aria-label="My saved activities"></div>
+        <div class="quickhead"><span class="label">Ideas</span></div>
+        <div class="quick" id="quick" aria-label="Activity ideas"></div>
         <div class="total" id="total"></div>
       </div>
 
@@ -590,6 +599,7 @@ dialog::backdrop{background:rgba(8,16,40,.55)}
       <li>📅 <b>My day</b>: plan a whole day on the hour hand.</li>
       <li>🗓️ <b>My week</b>: pick a plan for each day, so every day is ready to go.</li>
       <li>💾 <b>Unlimited saved plans</b>. The free version keeps 3.</li>
+      <li>⭐ <b>Unlimited saved activities</b> for quick adding. The free version keeps 5.</li>
       <li>👤 <b>Child profiles</b>: separate plans, pictures, voices and week for each child, sibling or client.</li>
       <li>🎤 <b>Recorded voices</b>: record "Time for swing!" in a parent's, therapist's or the child's own voice, played at each change.</li>
     </ul>
@@ -879,6 +889,7 @@ function renderPlan() {
   $('sessStartBox').hidden = editing || day; $('dayStartBox').hidden = editing || !day; $('editBox').hidden = !editing;
   $('savedBox').hidden = editing;
   renderLast();
+  renderMyActs();
   $('quick').innerHTML = QUICK[plan.mode].map(([n, e]) => `<button type="button" class="chip" data-n="${n}" data-e="${e}"><span aria-hidden="true">${e}</span>${n}</button>`).join('');
   const now = Date.now(), timed = editing ? withTimes(plan.items, run.startMs) : null;
   const ol = $('items'); ol.innerHTML = '';
@@ -899,6 +910,7 @@ function renderPlan() {
           <span class="step"><button type="button" data-act="minus" aria-label="Less time">−</button><input type="number" data-act="dur" min="1" max="${planLen(plan) || 720}" step="1" inputmode="numeric" value="${Math.round(it.dur)}" aria-label="Minutes for ${nm}"><span class="unit">min</span><button type="button" data-act="plus" aria-label="More time">＋</button></span>
           ${plan.mode === 'day' && it.dur >= 60 ? `<span class="note">${fmtDur(it.dur)}</span>` : ''}
           <button type="button" class="btn sm voicebtn ${it.voice ? '' : 'ghost'}" data-act="voice" aria-label="Recorded voice for ${nm}">${it.voice ? '🔊' : '🎤'} Voice${plus ? '' : ' 🔒'}</button>
+          <button type="button" class="btn sm voicebtn ${findAct(it.name) ? '' : 'ghost'}" data-act="saveact" aria-label="Save ${nm} to My activities">${findAct(it.name) ? '⭐ Saved' : '☆ Save'}</button>
           ${isDone ? '<span class="donetag">✓ Done</span>' : ''}
           <div class="swatches" role="group" aria-label="Color">${COLORS.map(c => `<button type="button" class="sw" style="--c:${c}" data-act="color" data-c="${c}" aria-pressed="${c === it.color}" aria-label="Color ${c}"></button>`).join('')}</div>
         </div>
@@ -950,6 +962,7 @@ $('items').addEventListener('click', e => {
   else if (act === 'del') plan.items.splice(i, 1);
   else if (act === 'pic') return openPic(it);
   else if (act === 'voice') return openVoice(it);
+  else if (act === 'saveact') return saveAct(it);
   else return;
   saveDraft(); renderPlan();
   if (act !== 'del') $('items').querySelector(`[data-id="${it.id}"] [data-act="${act}"]${act === 'color' ? `[data-c="${it.color}"]` : ''}`)?.focus();
@@ -967,6 +980,8 @@ $('items').addEventListener('input', e => {
   if (e.target.dataset.act !== 'name') return;
   const it = plan.items.find(x => x.id === e.target.closest('.item').dataset.id);
   it.name = e.target.value; saveDraft();
+  const sb = e.target.closest('.item').querySelector('[data-act="saveact"]');
+  if (sb) { const on = !!findAct(it.name); sb.textContent = on ? '⭐ Saved' : '☆ Save'; sb.classList.toggle('ghost', !on); }
 });
 
 /* drag to reorder: works with touch, pen and mouse; arrow keys on the grip do the same */
@@ -989,7 +1004,11 @@ ol.addEventListener('pointermove', e => {
     const r = s.getBoundingClientRect();
     if (y < r.top + r.height / 2) { before = s; break; }
   }
-  if (before !== drag.li.nextElementSibling && before !== drag.li) ol.insertBefore(drag.li, before);
+  // Move the other cards around the held one rather than moving the held card itself: moving the element
+  // under a finger interrupts the touch, and the next tap then gets ignored.
+  const kids = [...ol.children], from = kids.indexOf(drag.li), to = before ? kids.indexOf(before) : kids.length;
+  if (to > from + 1) { for (let i = from + 1; i < to; i++) ol.insertBefore(kids[i], drag.li); }
+  else if (to < from) { const after = drag.li.nextSibling; for (let i = to; i < from; i++) ol.insertBefore(kids[i], after); }
   if (y < 70) scrollBy(0, -14); else if (y > innerHeight - 70) scrollBy(0, 14);
 });
 function endDrag(e) {
@@ -997,8 +1016,14 @@ function endDrag(e) {
   const order = [...ol.children].map(x => x.dataset.id), id = drag.li.dataset.id;
   drag.li.classList.remove('dragging'); drag = null;
   plan.items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  saveDraft(); renderPlan();
-  ol.querySelector(`[data-id="${id}"] .grip`)?.focus({ preventScroll: true });
+  saveDraft();
+  // Redraw a moment later: redrawing right away removes the handle under the finger before the browser
+  // finishes the touch, and the next tap then gets ignored (seen with touch, not mouse).
+  setTimeout(() => {
+    if (drag) return;
+    renderPlan();
+    ol.querySelector(`[data-id="${id}"] .grip`)?.focus({ preventScroll: true });
+  }, 60);
 }
 ol.addEventListener('pointerup', endDrag);
 ol.addEventListener('pointercancel', endDrag);
@@ -1053,6 +1078,48 @@ function addItem(name = '', pic = null) {
 }
 $('addBtn').addEventListener('click', () => { addItem(); const ins = ol.querySelectorAll('input[data-act="name"]'); ins[ins.length - 1]?.focus(); });
 $('quick').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) addItem(b.dataset.n, { e: b.dataset.e }); });
+
+/* ---------- My activities: custom activities saved for quick adding (free keeps 5; Plus is unlimited) ---------- */
+const FREE_ACTS = 5;
+let myActs = [], manageActs = false;
+const actKey = n => (n || '').trim().toLowerCase();
+const findAct = n => actKey(n) ? myActs.find(a => actKey(a.name) === actKey(n)) : null;
+const chipPic = pic => pic && pic.src ? `<img src="${pic.src}" alt="">` : `<span aria-hidden="true">${pic && pic.e ? pic.e : '⭐'}</span>`;
+function renderMyActs() {
+  if (!myActs.length) manageActs = false;
+  $('actsCount').textContent = myActs.length ? (plus ? `${myActs.length} saved` : `${Math.min(myActs.length, FREE_ACTS)} of ${FREE_ACTS} free`) : '';
+  $('actsManage').hidden = !myActs.length;
+  $('actsManage').textContent = manageActs ? 'Done' : 'Edit';
+  $('myActs').innerHTML = myActs.length
+    ? myActs.map(a => `<button type="button" class="chip ${manageActs ? 'managing' : ''}" data-act-id="${a.id}" aria-label="${manageActs ? 'Remove' : 'Add'} ${esc(a.name)}">${chipPic(a.pic)}${esc(a.name)}${manageActs ? '<span class="x" aria-hidden="true">✕</span>' : ''}</button>`).join('')
+    : '<p class="note">Tap ☆ Save on any activity to keep it here for next time.</p>';
+}
+function saveAct(it) {
+  const name = (it.name || '').trim();
+  if (!name) { ask('Give this activity a name first, then save it.', { no: null }); return; }
+  const have = findAct(name);
+  if (!have && !plus && myActs.length >= FREE_ACTS) return openPlus();
+  const data = { name, pic: it.pic ? clone(it.pic) : null, dur: Math.round(it.dur), color: it.color, mode: plan.mode, voice: it.voice || null };
+  if (have) Object.assign(have, data); else myActs.push({ id: uid(), ...data });
+  set(K('acts'), myActs); renderPlan();
+}
+// Minutes for a saved activity: its own, if it was saved in the same kind of plan (an hour or a day).
+const actMins = (a, mode) => a.mode === mode && a.dur ? a.dur : (mode === 'day' ? 60 : 5);
+function addSavedAct(a) {
+  const u = unitOf(plan.mode), dur = Math.max(u, Math.min(actMins(a, plan.mode), planLen(plan) || 720));
+  const color = a.color && !plan.items.some(i => i.color === a.color) ? a.color : nextColor();
+  plan.items.push({ id: uid(), name: a.name, dur, color, pic: a.pic ? clone(a.pic) : null, ...(a.voice ? { voice: a.voice } : {}) });
+  saveDraft(); renderPlan();
+}
+$('myActs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act-id]'); if (!b) return;
+  const a = myActs.find(x => x.id === b.dataset.actId); if (!a) return;
+  if (!manageActs) return addSavedAct(a);
+  if (await ask(`Remove "${a.name}" from My activities?`, { yes: 'Remove' })) {
+    myActs = myActs.filter(x => x !== a); set(K('acts'), myActs); renderPlan();
+  }
+});
+$('actsManage').addEventListener('click', () => { manageActs = !manageActs; renderPlan(); });
 
 function setMode(m) {
   if (editing) return;
@@ -1175,7 +1242,7 @@ function renderProfiles() {
   $('profList').innerHTML = profiles.map((p, i) => `<li class="${p.id === profileId ? 'cur' : ''}"><button type="button" class="pick" data-pick="${p.id}">${p.id === profileId ? '✓ ' : ''}${esc(p.name)}${i > 0 && !plus ? ' 🔒' : ''}</button><button type="button" class="btn sm ghost" data-ren="${p.id}" aria-label="Rename ${esc(p.name)}">✎</button>${profiles.length > 1 ? `<button type="button" class="btn sm ghost" data-delprof="${p.id}" aria-label="Delete ${esc(p.name)}">🗑</button>` : ''}</li>`).join('');
 }
 async function loadProfile() {
-  const [ds, dd, legacy, p, ps, wk] = await Promise.all([get(K('draft-session')), get(K('draft-day')), profileId === 'default' ? get('draft') : null, get(K('plans')), get(K('pics')), get(K('week'))]);
+  const [ds, dd, legacy, p, ps, wk, acts] = await Promise.all([get(K('draft-session')), get(K('draft-day')), profileId === 'default' ? get('draft') : null, get(K('plans')), get(K('pics')), get(K('week')), get(K('acts'))]);
   const ok = x => x && Array.isArray(x.items);
   drafts = {
     session: ok(ds) ? { ...ds, mode: 'session' } : ok(legacy) ? { ...legacy, mode: 'session' } : blankSession(),
@@ -1185,6 +1252,7 @@ async function loadProfile() {
   saved = Array.isArray(p) ? p : [];
   pics = Array.isArray(ps) ? ps : [];
   week = wk && typeof wk === 'object' ? wk : {};
+  myActs = Array.isArray(acts) ? acts : []; manageActs = false;
   renderPlan(); renderSaved();
 }
 async function switchProfile(id) {
@@ -1216,7 +1284,7 @@ $('profList').addEventListener('click', async e => {
   } else if (dl) {
     const p = profiles.find(x => x.id === dl.dataset.delprof); $('profDlg').close();
     if (await ask(`Delete ${p.name} and all of their plans, pictures and voices?`, { yes: 'Delete' })) {
-      ['draft-session', 'draft-day', 'plans', 'pics', 'week'].forEach(k => set(keyFor(p.id, k), null));
+      ['draft-session', 'draft-day', 'plans', 'pics', 'week', 'acts'].forEach(k => set(keyFor(p.id, k), null));
       profiles = profiles.filter(x => x !== p); set('profiles', profiles);
       if (p.id === profileId) await switchProfile(profiles[0].id); else renderProfileChip();
     }
@@ -1783,11 +1851,12 @@ function freeAvail(now = Date.now()) {
 function openAdd() {
   const avail = Math.floor(freeAvail() + 1e-6); if (avail < 1) return;
   $('addNote').textContent = `${fmtDur(avail)} free. Pick something together, or type your own.`;
-  $('addQuick').innerHTML = QUICK[run.mode].map(([n, e]) => `<button type="button" class="chip" data-n="${esc(n)}" data-e="${e}"><span aria-hidden="true">${e}</span>${esc(n)}</button>`).join('');
+  const mine = myActs.map(a => `<button type="button" class="chip" data-act-id="${a.id}">${chipPic(a.pic)}${esc(a.name)}</button>`).join('');
+  $('addQuick').innerHTML = (mine ? `<p class="label" style="width:100%;margin:0">My activities</p>${mine}<p class="label" style="width:100%;margin:6px 0 0">Ideas</p>` : '') + QUICK[run.mode].map(([n, e]) => `<button type="button" class="chip" data-n="${esc(n)}" data-e="${e}"><span aria-hidden="true">${e}</span>${esc(n)}</button>`).join('');
   $('addMins').max = avail; $('addMins').value = avail; $('addName').value = '';
   $('addDlg').showModal();
 }
-function addActivity(name, pic) {
+function addActivity(name, pic, extra = {}) {
   const now = Date.now(), st = status(now); if (st.phase !== 'on' && st.phase !== 'free') return;
   const lastEnd = st.its.length ? st.its[st.its.length - 1].e : run.startMs;
   const avail = (st.end - Math.max(lastEnd, now)) / 60000; if (avail < .5) return;
@@ -1795,11 +1864,19 @@ function addActivity(name, pic) {
   // Free time that already went by stays free (a gap with no wedge), so the new activity starts right now.
   if (now > lastEnd) run.items.push({ id: uid(), gap: true, name: '', dur: (now - lastEnd) / 60000, color: 'transparent', pic: null });
   const color = COLORS.find(c => !run.items.some(i => i.color === c)) || COLORS[run.items.length % COLORS.length];
-  run.items.push({ id: uid(), name, dur: Math.min(Math.max(1, want), avail), color, pic });
+  run.items.push({ id: uid(), name, dur: Math.min(Math.max(1, want), avail), color, pic, ...extra });
   logEv(`Added ${name} (${fmtDur(run.items[run.items.length - 1].dur)})`);
   set('run', run); redrawRun(); tick();
 }
-$('addQuick').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { addActivity(b.dataset.n, { e: b.dataset.e }); $('addDlg').close(); } });
+$('addQuick').addEventListener('click', e => {
+  const s = e.target.closest('[data-act-id]');
+  if (s) {
+    const a = myActs.find(x => x.id === s.dataset.actId); if (!a) return;
+    $('addMins').value = Math.min(actMins(a, run.mode), Math.floor(freeAvail() + 1e-6)) || $('addMins').value;
+    addActivity(a.name, a.pic ? clone(a.pic) : null, a.voice ? { voice: a.voice } : {}); $('addDlg').close(); return;
+  }
+  const b = e.target.closest('[data-n]'); if (b) { addActivity(b.dataset.n, { e: b.dataset.e }); $('addDlg').close(); }
+});
 $('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const n = $('addName').value.trim(); if (!n) { $('addName').focus(); return; }

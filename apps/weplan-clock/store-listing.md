@@ -49,7 +49,7 @@ Under "Made for Kids", choose **No** (this keeps it out of the stricter Kids cat
 - Display name (30): `WePlan Clock Plus`
 - Description (45): `Day and week plans, profiles, voices and more`
 - Review screenshot: `store-assets/iap-review-screenshot.png`
-- Review notes: `Unlocks My day, My week, child profiles, recorded voices and unlimited saved plans. Tap any 🔒 feature to open the Plus screen.`
+- Review notes: `Unlocks My day, My week, child profiles, recorded voices, and unlimited saved plans and activities. Tap any 🔒 feature to open the Plus screen.`
 
 **What's New (version 1.0):**
 ```
@@ -62,7 +62,7 @@ WePlan Clock has no accounts or sign-in, and collects no data. Everything is sto
 
 To try it: tap "Start now". Each activity appears as a color wedge on the analog clock where the minute hand will be. When an activity's time is up, the app checks in ("I need more time", "Ready for the next activity", "Let's change the plan") before moving on. "Done, next!" moves on right away.
 
-WePlan Clock Plus (one-time, product ID weplan_plus) unlocks My day, My week, child profiles, recorded voices and unlimited saved plans. Tap any 🔒 feature to see it. Purchases are behind a parent gate: a multiplication question (for example "What is 6 × 7?"). "Restore purchases" is on the same screen.
+WePlan Clock Plus (one-time, product ID weplan_plus) unlocks My day, My week, child profiles, recorded voices, and unlimited saved plans and activities. Tap any 🔒 feature to see it. Purchases are behind a parent gate: a multiplication question (for example "What is 6 × 7?"). "Restore purchases" is on the same screen.
 
 Permissions: the microphone is used only when recording a voice for an activity; the camera and photo library only when adding a picture to an activity; notifications only to say an activity's time is up while the app is in the background.
 ```
@@ -148,7 +148,7 @@ WEPLAN CLOCK PLUS (ONE-TIME PURCHASE)
 • My week: choose a plan for each day of the week
 • Child profiles, so each child or client has their own plans, pictures and voices
 • Recorded voices: "Time for swing!" in your voice or the child's
-• Unlimited saved plans
+• Unlimited saved plans and saved activities
 
 Planning together is always free: My hour, photos, picture symbols, check-ins and changing the plan. No subscription. No ads.
 
